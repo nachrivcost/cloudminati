@@ -1,0 +1,28 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const demo = t[lang].demo;
+const s = {
+  en: {
+    crypto: 'Cryptography', cbom: 'Download CBOM', certs: 'Certificates', cols: ['Certificate', 'Key and signature', 'Expires', 'Locations'],
+    rows: [['KMS keys', '18', 0], ['Quantum-vulnerable keys', '5', 1], ['TLS endpoints', '23', 0], ['Weak by the TLS policy', '2', 1], ['Without post-quantum key exchange', '9', 1]],
+    expired: 'expired 2 days ago', soon: 'in 12 days', ok1: 'in 143 days', ok2: 'in 301 days', loc: ['1 machine', 'ACM · 3 machines', 'CloudFront', 'Cluster'],
+  },
+  es: {
+    crypto: 'Criptografía', cbom: 'Descargar CBOM', certs: 'Certificados', cols: ['Certificado', 'Clave y firma', 'Caduca', 'Ubicaciones'],
+    rows: [['Claves de KMS', '18', 0], ['Claves vulnerables a la computación cuántica', '5', 1], ['Endpoints TLS', '23', 0], ['Débiles según la política TLS', '2', 1], ['Sin intercambio de claves poscuántico', '9', 1]],
+    expired: 'caducó hace 2 días', soon: 'en 12 días', ok1: 'en 143 días', ok2: 'en 301 días', loc: ['1 máquina', 'ACM · 3 máquinas', 'CloudFront', 'Cluster'],
+  },
+}[lang];
+const certs = [
+  ['legacy.payments.example.com', 'RSA 2048 · SHA-256', s.expired, 'bad', s.loc[0]],
+  ['checkout.payments.example.com', 'RSA 2048 · SHA-256', s.soon, 'warn', s.loc[1]],
+  ['api.payments.example.com', 'ECDSA P-256 · SHA-256', s.ok1, '', s.loc[2]],
+  ['*.apps.payments.example.com', 'ECDSA P-256 · SHA-256', s.ok2, '', s.loc[3]],
+];
+---
+<div class="win"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">Northwind Logistics</span><span class="demo">{demo}</span></div><div class="content crypto-grid">
+  <div class="pn"><p class="pn-h">{s.crypto} <small class="lk">{s.cbom}</small></p><dl class="figs">{s.rows.map(([k, v, bad]) => <div><dt>{k}</dt><dd class:list={['num', { bad }]}>{v}</dd></div>)}</dl></div>
+  <div class="pn"><p class="pn-h">{s.certs}</p><table class="tbl certs"><thead><tr>{s.cols.map((c) => <th>{c}</th>)}</tr></thead><tbody>{certs.map(([n, i, e, st, l]) => <tr><td class="m">{n}</td><td>{i}</td><td>{st ? <span class={`pill ${st}`}>{e}</span> : e}</td><td class="sub">{l}</td></tr>)}</tbody></table></div>
+</div></div>

@@ -1,0 +1,318 @@
+{
+  "eventVersion": "1.11",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLEID:session",
+    "arn": "arn:aws:sts::111122223333:assumed-role/KarpenterController-24383418478378517633156616/1582388636446578653",
+    "accountId": "111122223333",
+    "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAEXAMPLEID:session",
+        "arn": "arn:aws:iam::111122223333:role/KarpenterController-24383418478378517633156616",
+        "accountId": "111122223333",
+        "userName": "KarpenterController-24383418478378517633156616"
+      },
+      "webIdFederationData": {
+        "federatedProvider": "arn:aws:iam::111122223333:oidc-provider/oidc.eks.eu-west-1.amazonaws.com/id/241144886747BDBB35CBE3A45517CC2F",
+        "attributes": {}
+      },
+      "attributes": {
+        "creationDate": "2026-11-17T18:08:05Z",
+        "mfaAuthenticated": "false"
+      }
+    }
+  },
+  "eventTime": "2026-11-17T18:58:59Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "CreateFleet",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "192.0.2.10",
+  "userAgent": "example-agent",
+  "requestParameters": {
+    "CreateFleetRequest": {
+      "TargetCapacitySpecification": {
+        "DefaultTargetCapacityType": "spot",
+        "TotalTargetCapacity": 2
+      },
+      "Type": "instant",
+      "SpotOptions": {
+        "AllocationStrategy": "price-capacity-optimized"
+      },
+      "LaunchTemplateConfigs": {
+        "LaunchTemplateSpecification": {
+          "LaunchTemplateName": "karpenter.k8s.aws/51227536156743399936",
+          "Version": "$Latest"
+        },
+        "Overrides": [
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1b",
+            "tag": 1,
+            "SubnetId": "subnet-0234617f25fe33976",
+            "InstanceType": "t3.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1a",
+            "tag": 2,
+            "SubnetId": "subnet-0b4ce45b8fd5a6147",
+            "InstanceType": "t3.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1c",
+            "tag": 3,
+            "SubnetId": "subnet-04224cf975a624882",
+            "InstanceType": "t3.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1a",
+            "tag": 4,
+            "SubnetId": "subnet-0b4ce45b8fd5a6147",
+            "InstanceType": "t3a.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1c",
+            "tag": 5,
+            "SubnetId": "subnet-04224cf975a624882",
+            "InstanceType": "t3a.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1b",
+            "tag": 6,
+            "SubnetId": "subnet-0234617f25fe33976",
+            "InstanceType": "t3a.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1a",
+            "tag": 7,
+            "SubnetId": "subnet-0b4ce45b8fd5a6147",
+            "InstanceType": "m5.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1c",
+            "tag": 8,
+            "SubnetId": "subnet-04224cf975a624882",
+            "InstanceType": "m5.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1b",
+            "tag": 9,
+            "SubnetId": "subnet-0234617f25fe33976",
+            "InstanceType": "m5.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1b",
+            "tag": 10,
+            "SubnetId": "subnet-0234617f25fe33976",
+            "InstanceType": "m6a.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1a",
+            "tag": 11,
+            "SubnetId": "subnet-0b4ce45b8fd5a6147",
+            "InstanceType": "m6a.2xlarge"
+          },
+          {
+            "ImageId": "ami-0c9a6ee9f9b7a3c69",
+            "AvailabilityZone": "eu-west-1c",
+            "tag": 12,
+            "SubnetId": "subnet-04224cf975a624882",
+            "InstanceType": "m6a.2xlarge"
+          }
+        ],
+        "tag": 1
+      },
+      "TagSpecification": [
+        {
+          "ResourceType": "instance",
+          "tag": 1,
+          "Tag": [
+            {
+              "Value": "gitlab",
+              "tag": 1,
+              "Key": "karpenter.k8s.aws/ec2nodeclass"
+            },
+            {
+              "Value": "owned",
+              "tag": 2,
+              "Key": "kubernetes.io/cluster/shared-pro"
+            },
+            {
+              "Value": "karpenter-default-shared-pro",
+              "tag": 3,
+              "Key": "Name"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 4,
+              "Key": "karpenter.sh/discovery"
+            },
+            {
+              "Value": "gitlab-runner-amd64",
+              "tag": 5,
+              "Key": "karpenter.sh/nodepool"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 6,
+              "Key": "eks:eks-cluster-name"
+            }
+          ]
+        },
+        {
+          "ResourceType": "volume",
+          "tag": 2,
+          "Tag": [
+            {
+              "Value": "karpenter-default-shared-pro",
+              "tag": 1,
+              "Key": "Name"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 2,
+              "Key": "karpenter.sh/discovery"
+            },
+            {
+              "Value": "gitlab-runner-amd64",
+              "tag": 3,
+              "Key": "karpenter.sh/nodepool"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 4,
+              "Key": "eks:eks-cluster-name"
+            },
+            {
+              "Value": "gitlab",
+              "tag": 5,
+              "Key": "karpenter.k8s.aws/ec2nodeclass"
+            },
+            {
+              "Value": "owned",
+              "tag": 6,
+              "Key": "kubernetes.io/cluster/shared-pro"
+            }
+          ]
+        },
+        {
+          "ResourceType": "fleet",
+          "tag": 3,
+          "Tag": [
+            {
+              "Value": "gitlab-runner-amd64",
+              "tag": 1,
+              "Key": "karpenter.sh/nodepool"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 2,
+              "Key": "eks:eks-cluster-name"
+            },
+            {
+              "Value": "gitlab",
+              "tag": 3,
+              "Key": "karpenter.k8s.aws/ec2nodeclass"
+            },
+            {
+              "Value": "owned",
+              "tag": 4,
+              "Key": "kubernetes.io/cluster/shared-pro"
+            },
+            {
+              "Value": "karpenter-default-shared-pro",
+              "tag": 5,
+              "Key": "Name"
+            },
+            {
+              "Value": "shared-pro",
+              "tag": 6,
+              "Key": "karpenter.sh/discovery"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "responseElements": {
+    "CreateFleetResponse": {
+      "fleetInstanceSet": {
+        "item": [
+          {
+            "lifecycle": "spot",
+            "subnetId": "subnet-0234617f25fe33976",
+            "availabilityZoneId": "euw1-az3",
+            "instanceIds": {
+              "item": "i-0cc268c73a3455fcb"
+            },
+            "instanceType": "t3a.2xlarge",
+            "launchTemplateAndOverrides": {
+              "overrides": {
+                "subnetId": "subnet-0234617f25fe33976",
+                "imageId": "ami-0c9a6ee9f9b7a3c69",
+                "availabilityZoneId": "euw1-az3",
+                "instanceType": "t3a.2xlarge",
+                "availabilityZone": "eu-west-1b"
+              },
+              "launchTemplateSpecification": {
+                "launchTemplateId": "lt-0257197126c23aa47",
+                "version": 1
+              }
+            },
+            "availabilityZone": "eu-west-1b"
+          },
+          {
+            "lifecycle": "spot",
+            "subnetId": "subnet-04224cf975a624882",
+            "availabilityZoneId": "euw1-az1",
+            "instanceIds": {
+              "item": "i-0d644b8c6b39aa932"
+            },
+            "instanceType": "t3a.2xlarge",
+            "launchTemplateAndOverrides": {
+              "overrides": {
+                "subnetId": "subnet-04224cf975a624882",
+                "imageId": "ami-0c9a6ee9f9b7a3c69",
+                "availabilityZoneId": "euw1-az1",
+                "instanceType": "t3a.2xlarge",
+                "availabilityZone": "eu-west-1c"
+              },
+              "launchTemplateSpecification": {
+                "launchTemplateId": "lt-0257197126c23aa47",
+                "version": 1
+              }
+            },
+            "availabilityZone": "eu-west-1c"
+          }
+        ]
+      },
+      "xmlns": "http://ec2.amazonaws.com/doc/2016-11-15/",
+      "requestId": "fa821dc3-d239-9cf1-aba3-98bd53868311",
+      "fleetId": "fleet-7c9f25f9-3d7d-c93f-6c7c-7d346defd633",
+      "errorSet": ""
+    }
+  },
+  "requestID": "fa821dc3-d239-9cf1-aba3-98bd53868311",
+  "eventID": "578bc4fe-a93b-4227-2c57-49ad6b5d3266",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Management",
+  "tlsDetails": {
+    "tlsVersion": "TLSv1.3",
+    "cipherSuite": "TLS_AES_128_GCM_SHA256",
+    "clientProvidedHostHeader": "ec2.eu-west-1.amazonaws.com"
+  }
+}

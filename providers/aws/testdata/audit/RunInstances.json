@@ -1,0 +1,341 @@
+{
+  "eventVersion": "1.11",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLEID:session",
+    "arn": "arn:aws:sts::111122223333:assumed-role/KarpenterController-24383418478378517633156616/1582388636446578653",
+    "accountId": "111122223333",
+    "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAEXAMPLEID:session",
+        "arn": "arn:aws:iam::111122223333:role/KarpenterController-24383418478378517633156616",
+        "accountId": "111122223333",
+        "userName": "KarpenterController-24383418478378517633156616"
+      },
+      "webIdFederationData": {
+        "federatedProvider": "arn:aws:iam::111122223333:oidc-provider/oidc.eks.eu-west-1.amazonaws.com/id/241144886747BDBB35CBE3A45517CC2F",
+        "attributes": {}
+      },
+      "attributes": {
+        "creationDate": "2026-11-17T18:08:05Z",
+        "mfaAuthenticated": "false"
+      }
+    },
+    "invokedBy": "ec2fleet.amazonaws.com"
+  },
+  "eventTime": "2026-11-17T18:58:59Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "RunInstances",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "192.0.2.10",
+  "userAgent": "example-agent",
+  "requestParameters": {
+    "instancesSet": {
+      "items": [
+        {
+          "imageId": "ami-0c9a6ee9f9b7a3c69",
+          "minCount": 1,
+          "maxCount": 1
+        }
+      ]
+    },
+    "instanceType": "t3a.2xlarge",
+    "blockDeviceMapping": {},
+    "availabilityZone": "eu-west-1c",
+    "monitoring": {
+      "enabled": false
+    },
+    "disableApiTermination": false,
+    "disableApiStop": false,
+    "clientToken": "fleet-7c9f25f9-3d7d-c93f-6c7c-7d346defd633-1",
+    "networkInterfaceSet": {
+      "items": [
+        {
+          "deviceIndex": 0,
+          "subnetId": "subnet-04224cf975a624882",
+          "groupSet": {
+            "items": [
+              {
+                "groupId": "sg-0998a993f452ec2d4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tagSpecificationSet": {
+      "items": [
+        {
+          "resourceType": "instance",
+          "tags": [
+            {
+              "key": "karpenter.k8s.aws/ec2nodeclass",
+              "value": "gitlab"
+            },
+            {
+              "key": "kubernetes.io/cluster/shared-pro",
+              "value": "owned"
+            },
+            {
+              "key": "Name",
+              "value": "karpenter-default-shared-pro"
+            },
+            {
+              "key": "karpenter.sh/discovery",
+              "value": "shared-pro"
+            },
+            {
+              "key": "karpenter.sh/nodepool",
+              "value": "gitlab-runner-amd64"
+            },
+            {
+              "key": "eks:eks-cluster-name",
+              "value": "shared-pro"
+            },
+            {
+              "key": "aws:ec2:fleet-id",
+              "value": "fleet-7c9f25f9-3d7d-c93f-6c7c-7d346defd633"
+            }
+          ]
+        },
+        {
+          "resourceType": "volume",
+          "tags": [
+            {
+              "key": "Name",
+              "value": "karpenter-default-shared-pro"
+            },
+            {
+              "key": "karpenter.sh/discovery",
+              "value": "shared-pro"
+            },
+            {
+              "key": "karpenter.sh/nodepool",
+              "value": "gitlab-runner-amd64"
+            },
+            {
+              "key": "eks:eks-cluster-name",
+              "value": "shared-pro"
+            },
+            {
+              "key": "karpenter.k8s.aws/ec2nodeclass",
+              "value": "gitlab"
+            },
+            {
+              "key": "kubernetes.io/cluster/shared-pro",
+              "value": "owned"
+            }
+          ]
+        }
+      ]
+    },
+    "launchTemplate": {
+      "launchTemplateId": "lt-0257197126c23aa47",
+      "version": "1"
+    },
+    "instanceMarketOptions": {
+      "marketType": "spot",
+      "spotOptions": {
+        "spotInstanceType": "one-time"
+      }
+    }
+  },
+  "responseElements": {
+    "requestId": "b8d54df7-b172-3856-67cc-2d52a7e8ab6e",
+    "reservationId": "r-0c2e542be98869813",
+    "ownerId": "111122223333",
+    "groupSet": {},
+    "instancesSet": {
+      "items": [
+        {
+          "instanceId": "i-0d644b8c6b39aa932",
+          "imageId": "ami-0c9a6ee9f9b7a3c69",
+          "bootMode": "uefi-preferred",
+          "currentInstanceBootMode": "uefi",
+          "instanceState": {
+            "code": 0,
+            "name": "pending"
+          },
+          "privateDnsName": "ip-10-0-108-64.eu-west-1.compute.internal",
+          "operator": {
+            "managed": false
+          },
+          "amiLaunchIndex": 0,
+          "productCodes": {},
+          "instanceType": "t3a.2xlarge",
+          "launchTime": 1794941939000,
+          "placement": {
+            "availabilityZone": "eu-west-1c",
+            "availabilityZoneId": "euw1-az1",
+            "tenancy": "default"
+          },
+          "monitoring": {
+            "state": "disabled"
+          },
+          "subnetId": "subnet-04224cf975a624882",
+          "vpcId": "vpc-082c2942fa3af728b",
+          "privateIpAddress": "10.0.108.64",
+          "stateReason": {
+            "code": "pending",
+            "message": "pending"
+          },
+          "architecture": "x86_64",
+          "rootDeviceType": "ebs",
+          "rootDeviceName": "/dev/xvda",
+          "blockDeviceMapping": {},
+          "virtualizationType": "hvm",
+          "hypervisor": "xen",
+          "spotInstanceRequestId": "sir-jx5p3h4h",
+          "instanceLifecycle": "spot",
+          "tagSet": {
+            "items": [
+              {
+                "key": "karpenter.sh/nodepool",
+                "value": "gitlab-runner-amd64"
+              },
+              {
+                "key": "aws:ec2launchtemplate:version",
+                "value": "1"
+              },
+              {
+                "key": "aws:ec2:fleet-id",
+                "value": "fleet-7c9f25f9-3d7d-c93f-6c7c-7d346defd633"
+              },
+              {
+                "key": "karpenter.k8s.aws/ec2nodeclass",
+                "value": "gitlab"
+              },
+              {
+                "key": "karpenter.sh/discovery",
+                "value": "shared-pro"
+              },
+              {
+                "key": "eks:eks-cluster-name",
+                "value": "shared-pro"
+              },
+              {
+                "key": "aws:ec2launchtemplate:id",
+                "value": "lt-0257197126c23aa47"
+              },
+              {
+                "key": "kubernetes.io/cluster/shared-pro",
+                "value": "owned"
+              },
+              {
+                "key": "Name",
+                "value": "karpenter-default-shared-pro"
+              }
+            ]
+          },
+          "clientToken": "fleet-7c9f25f9-3d7d-c93f-6c7c-7d346defd633-1",
+          "groupSet": {
+            "items": [
+              {
+                "groupId": "sg-0998a993f452ec2d4",
+                "groupName": "shared-pro-node-81845528111991397555865672"
+              }
+            ]
+          },
+          "sourceDestCheck": true,
+          "networkInterfaceSet": {
+            "items": [
+              {
+                "networkInterfaceId": "eni-095ed1c8a3368bc71",
+                "subnetId": "subnet-04224cf975a624882",
+                "vpcId": "vpc-082c2942fa3af728b",
+                "ownerId": "111122223333",
+                "operator": {
+                  "managed": false
+                },
+                "status": "in-use",
+                "macAddress": "02:aa:e9:18:3e:ad",
+                "privateIpAddress": "10.0.108.64",
+                "privateDnsName": "ip-10-0-108-64.eu-west-1.compute.internal",
+                "sourceDestCheck": true,
+                "interfaceType": "interface",
+                "groupSet": {
+                  "items": [
+                    {
+                      "groupId": "sg-0998a993f452ec2d4",
+                      "groupName": "shared-pro-node-81845528111991397555865672"
+                    }
+                  ]
+                },
+                "attachment": {
+                  "attachmentId": "eni-attach-0d22ebcb256c72ab2",
+                  "deviceIndex": 0,
+                  "networkCardIndex": 0,
+                  "status": "attaching",
+                  "attachTime": 1794941939000,
+                  "deleteOnTermination": true
+                },
+                "privateIpAddressesSet": {
+                  "item": [
+                    {
+                      "privateIpAddress": "10.0.108.64",
+                      "privateDnsName": "ip-10-0-108-64.eu-west-1.compute.internal",
+                      "primary": true
+                    }
+                  ]
+                },
+                "ipv6AddressesSet": {},
+                "tagSet": {}
+              }
+            ]
+          },
+          "iamInstanceProfile": {
+            "arn": "arn:aws:iam::111122223333:instance-profile/shared-pro_71997483283128327943",
+            "id": "AIPAQOCSAZMBJ2EEPM2JI"
+          },
+          "ebsOptimized": false,
+          "enaSupport": true,
+          "cpuOptions": {
+            "coreCount": 4,
+            "threadsPerCore": 2
+          },
+          "capacityReservationSpecification": {
+            "capacityReservationPreference": "open"
+          },
+          "enclaveOptions": {
+            "enabled": false
+          },
+          "metadataOptions": {
+            "state": "pending",
+            "httpTokens": "required",
+            "httpPutResponseHopLimit": 1,
+            "httpEndpoint": "enabled",
+            "httpProtocolIpv4": "enabled",
+            "httpProtocolIpv6": "disabled",
+            "instanceMetadataTags": "disabled"
+          },
+          "maintenanceOptions": {
+            "autoRecovery": "default",
+            "rebootMigration": "default"
+          },
+          "privateDnsNameOptions": {
+            "hostnameType": "resource-name",
+            "enableResourceNameDnsARecord": false,
+            "enableResourceNameDnsAAAARecord": false
+          }
+        }
+      ]
+    },
+    "requesterId": "632131397668"
+  },
+  "requestID": "b8d54df7-b172-3856-67cc-2d52a7e8ab6e",
+  "eventID": "6582c971-c89b-5cb6-686b-f44d8ee2bb1e",
+  "readOnly": false,
+  "resources": [
+    {
+      "accountId": "111122223333",
+      "type": "AWS::EC2::Instance",
+      "ARN": "arn:aws:ec2:eu-west-1:111122223333:instance/i-0d644b8c6b39aa932"
+    }
+  ],
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Management"
+}

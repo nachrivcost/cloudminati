@@ -1,0 +1,38 @@
+{{- include "cloudminati.validate" . }}
+{{- range $c := list "web" "ingest" "worker" }}
+{{- $v := index $.Values $c }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+spec:
+  {{- if not (and (eq $c "worker") $v.autoscaling.enabled) }}
+  replicas: {{ $v.replicas }}
+  {{- end }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "cloudminati.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $c }}
+  template:
+    metadata:
+      labels:
+        {{- include "cloudminati.selectorLabels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $c }}
+      annotations:
+        checksum/kek: {{ include (print $.Template.BasePath "/secrets.yaml") $ | sha256sum }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "cloudminati.podSpec" (dict "root" $ "component" $c) | nindent 6 }}
+{{- end }}

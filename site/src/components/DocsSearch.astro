@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { t, docsBase, type Lang } from '../i18n';
+
+interface Props { lang: Lang; large?: boolean }
+const { lang, large } = Astro.props;
+const s = t[lang].docsUi.search;
+---
+<div class:list={['dsearch', large && 'dsearch-lg']} data-index={`${docsBase(lang)}search-index.json`} data-none={s.none} data-error={s.error} data-count={s.count}>
+  <label><Icon name="search" /><span class="visually-hidden">{s.label}</span>
+    <input type="search" role="combobox" aria-expanded="false" aria-controls="dsearch-list" aria-autocomplete="list" placeholder={large ? s.placeholder : s.short} autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd></label>
+  <div class="dsearch-panel" hidden>
+    <ul id="dsearch-list" role="listbox" aria-label={s.results}></ul>
+    <p role="status"></p>
+  </div>
+</div>

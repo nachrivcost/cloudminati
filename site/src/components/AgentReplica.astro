@@ -1,0 +1,16 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const demo = t[lang].demo;
+const s = {
+  en: { q: 'Which clients still run PHP 7.4?', a: 'Three clients still run PHP 7.4, on four machines:', and: 'and' },
+  es: { q: '¿Qué clientes siguen usando PHP 7.4?', a: 'Tres clientes siguen usando PHP 7.4, en cuatro máquinas:', and: 'y' },
+}[lang];
+---
+<div class="win"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">Claude Code</span><span class="demo">{demo}</span></div><div class="chat">
+  <p class="chat-q">{s.q}</p>
+  <p class="chat-tool"><code>cloudminati · search</code><code>php 7.4</code></p>
+  <p>{s.a}</p>
+  <dl><dt>Acme Retail</dt><dd><code>legacy-shop-01</code> {s.and} <code>legacy-shop-02</code>, 7.4.33</dd><dt>Vela Health</dt><dd><code>cms-worker</code>, 7.4.30</dd><dt>Kestrel Bank</dt><dd><code>intranet-01</code>, 7.4.33</dd></dl>
+</div></div>

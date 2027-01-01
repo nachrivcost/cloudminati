@@ -1,0 +1,247 @@
+---
+import '../styles/landing.css';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import ResourceReplica from './ResourceReplica.astro';
+import CryptoReplica from './CryptoReplica.astro';
+import AgentReplica from './AgentReplica.astro';
+import { t, queries, docsBase, type Lang } from '../i18n';
+import { docsFor, slugOf } from '../lib/docs';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const q = queries[lang];
+const f = s.product.fig;
+const alt = lang === 'es' ? '/' : '/es/';
+const guide = (en: string, es: string) => `${docsBase(lang)}${lang === 'es' ? es : en}/`;
+const link = (path: string) => { const [p, a] = path.split('#'); return `${docsBase(lang)}${p}/${a ? `#${a}` : ''}`; };
+const all = await docsFor(lang);
+const docs = s.docsBlock.pages.map((slug) => all.find((d) => slugOf(d) === slug)!);
+const v = `<${s.install.version}>`;
+const film = s.film;
+---
+<Base lang={lang} title={s.htmlTitle} description={s.metaDescription} alt={alt} current="home">
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="copy">
+        <h1 class="display">{s.hero.h1a}<br><span class="dim">{s.hero.h1b}</span></h1>
+        <p class="lede" set:html={s.hero.lede} />
+        <div class="ctas">
+          <a class="btn btn-white" href={`${docsBase(lang)}${lang === 'es' ? 'inicio-rapido' : 'quickstart'}/`}>{s.hero.cta}</a>
+          {film && <a class="btn btn-link" href="#film" id="film-link"><Icon name="player-play" /> {film.cta}</a>}
+          <a class="btn btn-link" href={docsBase(lang)}>{s.hero.docs} <Icon name="arrow-right" /></a>
+        </div>
+        <p class="compat">{s.hero.compat}</p>
+      </div>
+
+      <div class="estate" id="estate" aria-hidden="true"><div class="estate-in" id="estate-in"></div></div>
+      <div class="statsbox">
+        <dl class="stats">{s.hero.stats.map(([dt, dd]) => <div><dt>{dt}</dt><dd class="num">{dd}</dd></div>)}</dl>
+        <p class="stats-note">{s.hero.statsNote}</p>
+      </div>
+      <div class="finder" aria-label={s.hero.finderLabel}>
+        <div class="bar"><Icon name="search" /><span id="fq">10.40.0.0/16</span><span class="caret" aria-hidden="true"></span></div>
+        <div class="sum fade" id="fsum"><span>{s.hero.sum}</span><span class="demo">{s.demo}</span></div>
+        <ul class="fade" id="flist">
+          <li><span>bastion-temp-02</span><small>Northwind Logistics › payments-prod</small><code>10.40.3.17</code></li>
+          <li><span>checkout-alb</span><small>Northwind Logistics › payments-prod</small><code>10.40.1.22</code></li>
+          <li><span>legacy-shop-01</span><small>Acme Retail › acme-web-prod</small><code>10.40.21.9</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {film && <section class="sec" id="film">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{film.h2a}<br><span class="dim">{film.h2b}</span></h2>
+        <p class="lede">{film.lede}</p>
+      </div>
+      <div class="film">
+        <video controls playsinline preload="none" poster={`/video/poster-${lang}.jpg`} width="1920" height="1080" aria-label={film.cta}>
+          <source src={`/media/${film.file}-720.mp4`} type="video/mp4" media="(max-width: 700px)">
+          <source src={`/media/${film.file}-1080.mp4`} type="video/mp4">
+          <track kind="captions" src={`/video/film-${lang}.vtt`} srclang={lang} label={film.captions}>
+        </video>
+        <button class="film-play" type="button" aria-label={film.play} hidden><Icon name="player-play" /></button>
+      </div>
+      <p class="film-note"><span class="demo">{s.demo}</span> {film.note}</p>
+    </div>
+  </section>}
+
+  <section class="sec" id="problems">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{s.problems.h2a}<br><span class="dim">{s.problems.h2b}</span></h2>
+        <p class="lede">{s.problems.lede}</p>
+      </div>
+      <ul class="probs">{s.problems.rows.map(([q1, q2, a, query]) => <li><h3>{q1} <b>{q2}</b></h3><p>{a}</p><code>{query}</code></li>)}</ul>
+      <a class="btn btn-link sec-link" href={guide('search', 'busqueda')}>{s.problems.link} <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+
+  <section class="sec" id="search">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{s.search.h2a}<br><span class="dim">{s.search.h2b}</span></h2>
+        <p class="lede">{s.search.lede}</p>
+      </div>
+      <div class="tryline"><span>{s.search.try}</span>{q.map(([query], i) => <button type="button" data-q={query} aria-pressed={i === 1 ? 'true' : 'false'}>{query}</button>)}</div>
+      <figure class="lmap">
+        <div class="lmap-in" id="lmap" tabindex="0" role="group" aria-label={s.search.mapLabel}></div>
+        <figcaption><span>{s.search.map}</span><span class="lmap-key"><i class="aws"></i>AWS<i class="gcp"></i>Google Cloud</span></figcaption>
+      </figure>
+      <div class="live win">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">{s.search.window}</span><span class="demo">{s.demo}</span></div>
+        <div class="live-in">
+          <label class="sbar live-bar"><Icon name="search" /><span class="visually-hidden">{s.search.label}</span><input id="lq" type="search" value="10.40.0.0/16" autocomplete="off" spellcheck="false"></label>
+          <p class="live-why" id="lwhy">{q[1][1]}</p>
+          <div class="tblwrap"><table class="tbl"><thead><tr>{s.search.cols.map((c) => <th>{c}</th>)}</tr></thead><tbody id="lrows"></tbody></table></div>
+          <p class="live-count" id="lcount"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="product">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{s.product.h2a}<br><span class="dim">{s.product.h2b}</span></h2>
+        <p class="lede" set:html={s.product.lede} />
+      </div>
+      <div class="anat">
+        <span class="demo anat-demo">{s.demo}</span>
+        {s.product.cols.map(([ic, h, p]) => (
+          <div class={`anat-row anat-${ic}`}>
+            <div class="anat-fig">
+              <span class="anat-dot"><Icon name={ic} /></span>
+              {ic === 'server' && (
+                <div class="node"><b class="mono">cloudminati.internal</b><small>{f.instance} · Docker Compose · PostgreSQL</small></div>
+              )}
+              {ic === 'lock' && (
+                <div class="node">
+                  <span class="path">Northwind Logistics <em>›</em> Payments <em>›</em> <b>payments-prod</b></span>
+                  <span class="role"><Icon name="lock" /><code>arn:aws:iam::123456789012:role/CloudminatiReadOnly</code></span>
+                  <small>{f.role}</small>
+                </div>
+              )}
+              {ic === 'cloud' && (
+                <div class="pair">
+                  <div class="node"><span class="acc"><i class="sw" style="--c:var(--s1)"></i><b class="mono">payments-prod</b></span><small>{f.aws}</small><span class="types">EC2 · EKS · Lambda · RDS · ALB · CloudFront</span></div>
+                  <div class="node"><span class="acc"><i class="sw" style="--c:var(--s2)"></i><b class="mono">helios-data-prd</b></span><small>{f.gcp}</small><span class="types">Compute · GKE · Cloud Run · Cloud SQL</span></div>
+                </div>
+              )}
+              {ic === 'cpu' && (
+                <div class="node">
+                  <span class="acc"><b class="mono">legacy-shop-01</b><small>{f.vm}</small></span>
+                  <table class="pk"><caption>{f.agent}</caption><tbody>
+                    <tr><td>php</td><td class="num">7.4.33</td><td><span class="eol">{f.eol}</span></td></tr>
+                    <tr><td>nginx</td><td class="num">1.24.0</td><td></td></tr>
+                    <tr><td>openssl</td><td class="num">3.0.13</td><td></td></tr>
+                  </tbody></table>
+                </div>
+              )}
+            </div>
+            <div class="anat-txt"><h3>{h}</h3><p>{p}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="history">
+    <div class="wrap hist-split">
+      <div>
+        <h2 class="title">{s.history.h2a}<br><span class="dim">{s.history.h2b}</span></h2>
+        <p class="lede" style="margin-top:22px">{s.history.lede}</p>
+      </div>
+      <ResourceReplica lang={lang} />
+    </div>
+  </section>
+
+  <section class="sec" id="crypto">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{s.crypto.h2a}<br><span class="dim">{s.crypto.h2b}</span></h2>
+        <div><p class="lede">{s.crypto.lede}</p><a class="btn btn-link sec-link" href={guide('cryptography', 'criptografia')}>{s.crypto.link} <Icon name="arrow-right" /></a></div>
+      </div>
+      <CryptoReplica lang={lang} />
+    </div>
+  </section>
+
+  <section class="sec" id="agents">
+    <div class="wrap agent-split">
+      <AgentReplica lang={lang} />
+      <div>
+        <h2 class="title">{s.agents.h2a}<br><span class="dim">{s.agents.h2b}</span></h2>
+        <p class="lede">{s.agents.lede}</p>
+        <a class="btn btn-link sec-link" href={guide('ai-agents', 'agentes-ia')}>{s.agents.link} <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="title">{s.features.h2a}<br><span class="dim">{s.features.h2b}</span></h2>
+        <p class="lede">{s.features.lede}</p>
+      </div>
+      <div class="feats">{s.features.groups.map(([name, items]) => (
+        <section><h3>{name}</h3><ul>{items.map(([title, text, path]) => <li><a href={link(path)}>{title}</a><p>{text}</p></li>)}</ul></section>
+      ))}</div>
+    </div>
+  </section>
+
+  <section class="sec" id="install">
+    <div class="wrap inst">
+      <div>
+        <h2 class="title">{s.install.h2a}<br><span class="dim">{s.install.h2b}</span></h2>
+        <ol class="steps">{s.install.steps.map(([b, rest]) => <li><span><b>{b}</b> {rest}</span></li>)}</ol>
+        <a class="btn btn-link sec-link" href={guide('quickstart', 'inicio-rapido')}>{s.install.guide} <Icon name="arrow-right" /></a>
+      </div>
+      <div class="code">
+        <div class="code-tabs"><div role="tablist" aria-label={s.install.tabsLabel}>
+          <button role="tab" aria-selected="true" aria-controls="c1" id="tc1">{s.install.tabs[0]}</button>
+          <button role="tab" aria-selected="false" aria-controls="c2" id="tc2" tabindex="-1">{s.install.tabs[1]}</button></div>
+          <button class="copy" type="button" data-label={s.install.copy}>{s.install.copy}</button>
+        </div>
+<pre id="c1" role="tabpanel" aria-labelledby="tc1" tabindex="0"><span class="c">{s.install.c0}</span>
+mkdir cloudminati && cd cloudminati
+curl -fsSL https://github.com/nachrivcost/cloudminati/releases/download/v{v}/cloudminati-compose-{v}.tar.gz \
+  | tar -xz --strip-components=1
+cp .env.example .env
+
+<span class="c">{s.install.c1}</span>
+mkdir -p secrets && chmod 700 secrets
+docker run --rm ghcr.io/nachrivcost/cloudminati:{v} \
+  keys generate &gt; secrets/kek
+openssl rand -base64 24 | tr -d '\n' &gt; secrets/db_password
+chmod 644 secrets/*
+
+<span class="c">{s.install.c2}</span>
+docker compose --profile bundled-db up -d
+docker compose logs cloudminati | grep setup_token</pre>
+<pre id="c2" role="tabpanel" aria-labelledby="tc2" tabindex="0" hidden><span class="c">{s.install.c3}</span>
+docker run --rm ghcr.io/nachrivcost/cloudminati:{v} keys generate &gt; kek
+kubectl create namespace cloudminati
+kubectl -n cloudminati create secret generic cloudminati-kek --from-file=kek
+
+<span class="c">{s.install.c4}</span>
+helm install cloudminati oci://ghcr.io/nachrivcost/charts/cloudminati \
+  --version {v} -n cloudminati \
+  --set kek.existingSecret=cloudminati-kek</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="docs">
+    <div class="wrap docs">
+      <div class="docs-head"><h2 class="title">{s.docsBlock.h2}</h2><a class="btn btn-link" href={docsBase(lang)}>{s.docsBlock.all} <Icon name="arrow-right" /></a></div>
+      <ul>{docs.map((d) => <li><a href={`${docsBase(lang)}${d.id.split('/')[1]}/`}><span>{d.data.title}</span><small>{d.data.description}</small><Icon name="arrow-right" /></a></li>)}</ul>
+    </div>
+  </section>
+</main>
+<Fragment slot="scripts"><script is:inline src="/js/live.js" defer></script><script is:inline src="/js/estate.js" defer></script>{film && <script is:inline src="/js/film.js" defer></script>}</Fragment>
+</Base>

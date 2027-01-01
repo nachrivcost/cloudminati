@@ -1,0 +1,36 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const demo = t[lang].demo;
+const s = {
+  en: {
+    host: 'cloudminati.your-company.example', kind: 'Virtual machine', state: 'Active · synced 12 min ago',
+    data: 'Details', pub: 'Public IP', priv: 'Private IP', by: 'Created by', since: 'Tracked since', sinceV: '3 Dec', agent: 'Agent', agentV: '412 packages · OpenSSH 8.9p1',
+    history: 'History', source: 'author from CloudTrail', author: 'by', role: '(assumed role)',
+    t1: 'Today 08:55', t2: 'Today 08:41', t3: '3 Dec 16:14', t4: '3 Dec 16:12',
+    e1a: 'Inbound rule', e1b: '22/tcp from 0.0.0.0/0', e1c: 'on sg-0a1f…', e2a: 'Public IP', e2b: 'associated', tag: 'Tag', e4: 'Resource created in payments-prod',
+  },
+  es: {
+    host: 'cloudminati.tu-consultora.example', kind: 'Máquina virtual', state: 'Activo · sync hace 12 min',
+    data: 'Datos', pub: 'IP pública', priv: 'IP privada', by: 'Creado por', since: 'Seguimiento', sinceV: 'desde 3 dic', agent: 'Agente', agentV: '412 paquetes · OpenSSH 8.9p1',
+    history: 'Histórico', source: 'autor de CloudTrail', author: 'por', role: '(rol asumido)',
+    t1: 'Hoy 08:55', t2: 'Hoy 08:41', t3: '3 dic 16:14', t4: '3 dic 16:12',
+    e1a: 'Regla de entrada', e1b: '22/tcp desde 0.0.0.0/0', e1c: 'en sg-0a1f…', e2a: 'IP pública', e2b: 'asociada', tag: 'Etiqueta', e4: 'Recurso creado en payments-prod',
+  },
+}[lang];
+const who = 'j.moreno@northwind.example';
+---
+<div class="win"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">{s.host}</span><span class="demo">{demo}</span></div><div class="content">
+  <div class="crumb"><span>Northwind Logistics</span><span>Payments</span><span>payments-prod</span></div>
+  <div class="ahead"><div><h3>bastion-temp-02</h3><p><i class="sw" style="--c:var(--s1)"></i>{s.kind} · eu-west-1 · t3.small</p></div><span class="pill ok">{s.state}</span></div>
+  <div class="res-grid">
+    <div class="pn"><p class="pn-h">{s.data}</p><dl class="kv"><dt>{s.pub}</dt><dd class="mono">203.0.113.92</dd><dt>{s.priv}</dt><dd class="mono">10.40.3.17</dd><dt>{s.by}</dt><dd>j.moreno<wbr>@northwind.example</dd><dt>{s.since}</dt><dd>{s.sinceV}</dd><dt>{s.agent}</dt><dd>{s.agentV}</dd></dl></div>
+    <div class="pn"><p class="pn-h">{s.history} <small>{s.source}</small></p><ol class="hist">
+      <li><time>{s.t1}</time><div>{s.e1a} <b>{s.e1b}</b> {s.e1c}<div class="sub">{s.author} <b>{who}</b> · AuthorizeSecurityGroupIngress</div></div></li>
+      <li><time>{s.t2}</time><div>{s.e2a} <span class="mono">203.0.113.92</span> {s.e2b}<div class="sub">{s.author} <b>{who}</b> · AssociateAddress</div></div></li>
+      <li><time>{s.t3}</time><div>{s.tag} <span class="mono">env</span>: <s class="was">test</s> → <span class="now">prod</span><div class="sub">{s.author} <b>terraform-ci {s.role}</b> · CreateTags</div></div></li>
+      <li><time>{s.t4}</time><div>{s.e4}<div class="sub">{s.author} <b>{who}</b> · RunInstances</div></div></li>
+    </ol></div>
+  </div>
+</div></div>

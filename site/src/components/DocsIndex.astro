@@ -1,0 +1,27 @@
+---
+import '../styles/docs.css';
+import Base from '../layouts/Base.astro';
+import DocsSearch from './DocsSearch.astro';
+import { t, sections, sectionLedes, docsBase, type Lang } from '../i18n';
+import { docsFor, grouped, slugOf } from '../lib/docs';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const all = await docsFor(lang);
+const other = lang === 'es' ? 'en' : 'es';
+---
+<Base lang={lang} title={`${s.docsUi.home} · Cloudminati`} description={s.docsUi.homeLede} alt={docsBase(other)} current="docs">
+<main id="main" class="wrap docs-home">
+  <h1 class="title">{s.docsUi.home}</h1>
+  <p class="lede">{s.docsUi.homeLede}</p>
+  <DocsSearch lang={lang} large />
+  {grouped(all).map(([sec, items]) => (
+    <section class="dh-group">
+      <div><h2>{sections[lang][sec]}</h2><p>{sectionLedes[lang][sec]}</p></div>
+      <ul>{items.map((d) => <li><a href={`${docsBase(lang)}${slugOf(d)}/`}>{d.data.title}</a><p>{d.data.description}</p></li>)}</ul>
+    </section>
+  ))}
+</main>
+<Fragment slot="scripts"><script is:inline src="/js/docsearch.js" defer></script></Fragment>
+</Base>

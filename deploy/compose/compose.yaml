@@ -1,0 +1,82 @@
+# Cloudminati on one machine. See README.md in this directory.
+name: cloudminati
+
+x-db: &db
+  CLOUDMINATI_DATABASE_URL: ${CLOUDMINATI_DATABASE_URL:-postgres://cloudminati@postgres:5432/cloudminati?sslmode=disable}
+  CLOUDMINATI_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  migrate:
+    <<: *hardening
+    image: ${CLOUDMINATI_IMAGE:-ghcr.io/nachrivcost/cloudminati:latest}
+    build:
+      context: ../..
+      target: server
+    command: ["migrate"]
+    environment:
+      <<: *db
+    secrets: [db_password]
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: "no"
+
+  cloudminati:
+    <<: *hardening
+    image: ${CLOUDMINATI_IMAGE:-ghcr.io/nachrivcost/cloudminati:latest}
+    command: ["server", "--roles", "web,ingest,worker"]
+    environment:
+      <<: *db
+      CLOUDMINATI_KEK_FILE: /run/secrets/cloudminati-kek
+      CLOUDMINATI_LOG_FORMAT: ${CLOUDMINATI_LOG_FORMAT:-text}
+      CLOUDMINATI_COOKIE_SECURE: ${CLOUDMINATI_COOKIE_SECURE:-true}
+      CLOUDMINATI_TRUSTED_PROXIES: ${CLOUDMINATI_TRUSTED_PROXIES:-}
+      CLOUDMINATI_SCANNER_ALLOWED_NETWORKS: ${CLOUDMINATI_SCANNER_ALLOWED_NETWORKS:-}
+      CLOUDMINATI_SCANNER_ALLOW_HTTP: ${CLOUDMINATI_SCANNER_ALLOW_HTTP:-false}
+      CLOUDMINATI_AWS_ROLE_TEMPLATE_URL: ${CLOUDMINATI_AWS_ROLE_TEMPLATE_URL:-}
+      CLOUDMINATI_SYNTHETIC_PROVIDER: ${CLOUDMINATI_SYNTHETIC_PROVIDER:-false}
+      # Hub identity for the ambient mode outside AWS; leave empty to use the access key mode.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+    secrets: [db_password, cloudminati-kek]
+    ports:
+      # UI/API and agent endpoints are published separately.
+      - "${CLOUDMINATI_UI_BIND:-127.0.0.1}:${CLOUDMINATI_UI_PORT:-8080}:8080"
+      - "${CLOUDMINATI_AGENT_BIND:-127.0.0.1}:${CLOUDMINATI_AGENT_PORT:-8081}:8081"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    profiles: [bundled-db]
+    environment:
+      POSTGRES_USER: cloudminati
+      POSTGRES_DB: cloudminati
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cloudminati -d cloudminati"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  cloudminati-kek:
+    file: ./secrets/kek
+
+volumes:
+  pgdata:

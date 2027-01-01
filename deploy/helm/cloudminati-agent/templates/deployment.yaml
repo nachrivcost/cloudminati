@@ -1,0 +1,153 @@
+{{- if eq .Values.transport "https" }}
+{{- if not .Values.ingest.url }}{{ fail "ingest.url is required with transport https" }}{{ end }}
+{{- if not (hasPrefix "https://" .Values.ingest.url) }}{{ fail "ingest.url must use https" }}{{ end }}
+{{- if not (or .Values.token.value .Values.token.existingSecret) }}{{ fail "token.value or token.existingSecret is required with transport https" }}{{ end }}
+{{- else if eq .Values.transport "bucket" }}
+{{- if not (regexMatch "^(s3|gs)://[^/]+$" .Values.bucket.name) }}{{ fail "bucket.name must be s3://name or gs://name with transport bucket" }}{{ end }}
+{{- else }}
+{{- fail "transport must be https or bucket" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cloudminati-agent.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cloudminati-agent.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # One report per cluster at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cloudminati-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cloudminati-agent.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "cloudminati-agent.serviceAccount" . }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ default .Chart.AppVersion .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: CLOUDMINATI_AGENT_KIND
+              value: cluster
+            - name: CLOUDMINATI_REPORT_INTERVAL
+              value: {{ .Values.reportInterval | quote }}
+            {{- with .Values.cluster.id }}
+            - name: CLOUDMINATI_CLUSTER_ID
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.cluster.name }}
+            - name: CLOUDMINATI_CLUSTER_NAME
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if eq .Values.transport "https" }}
+            - name: CLOUDMINATI_INGEST_URL
+              value: {{ .Values.ingest.url | quote }}
+            - name: CLOUDMINATI_AGENT_TOKEN_FILE
+              value: /var/run/cloudminati/token/token
+            {{- else }}
+            - name: CLOUDMINATI_BUCKET
+              value: {{ .Values.bucket.name | quote }}
+            {{- with .Values.bucket.region }}
+            - name: CLOUDMINATI_BUCKET_REGION
+              value: {{ . | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.ingest.caBundle }}
+            - name: CLOUDMINATI_CA_FILE
+              value: /var/run/cloudminati/ca/ca.crt
+            {{- end }}
+            {{- if .Values.certificates.readTLSSecrets }}
+            - name: CLOUDMINATI_TLS_SECRETS
+              value: "true"
+            {{- end }}
+            {{- if .Values.imageScan.pullSecrets.enabled }}
+            - name: CLOUDMINATI_PULL_SECRETS
+              value: "true"
+            - name: CLOUDMINATI_SCAN_TMP_LIMIT
+              value: {{ .Values.imageScan.pullSecrets.tmpSize | quote }}
+            {{- if .Values.imageScan.pullSecrets.allowHTTP }}
+            - name: CLOUDMINATI_PULL_SECRETS_ALLOW_HTTP
+              value: "true"
+            {{- end }}
+            - name: TMPDIR
+              value: /tmp
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- $resources := deepCopy .Values.resources }}
+            {{- if .Values.imageScan.pullSecrets.enabled }}
+            {{- $_ := set $resources "limits" (merge (dict "memory" .Values.imageScan.pullSecrets.memoryLimit) (omit (default dict $resources.limits) "memory")) }}
+            {{- end }}
+            {{- toYaml $resources | nindent 12 }}
+          volumeMounts:
+            {{- if eq .Values.transport "https" }}
+            - name: token
+              mountPath: /var/run/cloudminati/token
+              readOnly: true
+            {{- end }}
+            {{- if .Values.ingest.caBundle }}
+            - name: ca
+              mountPath: /var/run/cloudminati/ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.imageScan.pullSecrets.enabled }}
+            - name: tmp
+              mountPath: /tmp
+            {{- end }}
+      volumes:
+        {{- if eq .Values.transport "https" }}
+        - name: token
+          secret:
+            secretName: {{ include "cloudminati-agent.tokenSecret" . }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if .Values.ingest.caBundle }}
+        - name: ca
+          configMap:
+            name: {{ include "cloudminati-agent.fullname" . }}-ca
+        {{- end }}
+        {{- if .Values.imageScan.pullSecrets.enabled }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ .Values.imageScan.pullSecrets.tmpSize }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

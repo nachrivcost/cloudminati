@@ -1,0 +1,11 @@
+---
+import DocsPage from '../../../components/DocsPage.astro';
+import { docsFor, slugOf } from '../../../lib/docs';
+
+export async function getStaticPaths() {
+  const docs = await docsFor('es');
+  return docs.map((doc) => ({ params: { slug: slugOf(doc) }, props: { doc } }));
+}
+const { doc } = Astro.props;
+---
+<DocsPage lang="es" doc={doc} />

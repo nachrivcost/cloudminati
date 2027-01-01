@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+const s = t.en, e = t.es;
+---
+<Base lang="en" title="Not found · Cloudminati" description="Page not found" alt="/es/">
+<main id="main" class="wrap nf">
+  <p class="mono nf-code">404</p>
+  <h1 class="display">{s.notFound.h1a}<br><span class="dim">{s.notFound.h1b}</span></h1>
+  <div class="ctas"><a class="btn btn-white" href="/">{s.notFound.back}</a><a class="btn btn-link" href="/docs/">{s.notFound.docs}</a></div>
+  <p class="nf-es" lang="es">{e.notFound.h1a} <a href="/es/">{e.notFound.back}</a></p>
+</main>
+</Base>

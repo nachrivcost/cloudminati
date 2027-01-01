@@ -1,0 +1,44 @@
+{
+  "eventVersion": "1.11",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLEID:session",
+    "arn": "arn:aws:sts::111122223333:assumed-role/AWSControlTowerExecution/expunge_default_vpc_role",
+    "accountId": "111122223333",
+    "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAEXAMPLEID:session",
+        "arn": "arn:aws:iam::111122223333:role/AWSControlTowerExecution",
+        "accountId": "111122223333",
+        "userName": "AWSControlTowerExecution"
+      },
+      "attributes": {
+        "creationDate": "2026-10-11T15:45:11Z",
+        "mfaAuthenticated": "false"
+      }
+    },
+    "invokedBy": "controltower.amazonaws.com"
+  },
+  "eventTime": "2026-10-11T15:45:13Z",
+  "eventSource": "ec2.amazonaws.com",
+  "eventName": "DeleteVpc",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "192.0.2.10",
+  "userAgent": "example-agent",
+  "requestParameters": {
+    "vpcId": "vpc-03f27ce5591beac4f"
+  },
+  "responseElements": {
+    "requestId": "57ea8f3d-1987-1dc3-fa91-ea623815159b",
+    "_return": true
+  },
+  "requestID": "57ea8f3d-1987-1dc3-fa91-ea623815159b",
+  "eventID": "1ada56b3-b88b-7318-c5dd-3de665a5c7eb",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Management"
+}

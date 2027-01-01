@@ -1,0 +1,3 @@
+# Tables and columns that a migration drops or rewrites on purpose (contract step, docs/migraciones.md).
+# One "table" or "table.column" per line, with the migration and the reason:
+#   users.legacy_role   # 00031: replaced by users.role since 00029

@@ -1,0 +1,20 @@
+version: "2"
+
+linters:
+  enable:
+    - gosec
+    - misspell
+    - revive
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec]
+      # Deterministic, seeded fake data: weak RNG and bounded numeric conversions are intended.
+      - path: (internal/loadgen|providers/synthetic)/
+        linters: [gosec]
+        text: "G404|G115"
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

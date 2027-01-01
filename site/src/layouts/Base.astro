@@ -1,0 +1,77 @@
+---
+import '../styles/base.css';
+import Icon from '../components/Icon.astro';
+import { t, base, docsBase, repo, type Lang } from '../i18n';
+
+interface Props { lang: Lang; title: string; description: string; alt: string; current?: 'docs' | 'home' }
+const { lang, title, description, alt, current } = Astro.props;
+const s = t[lang];
+const home = base(lang);
+const doc = (en: string, es: string) => `${docsBase(lang)}${lang === 'es' ? es : en}/`;
+const links = [[`${home}#problems`, s.nav.problems], [`${home}#features`, s.nav.features], [docsBase(lang), s.nav.docs], [doc('api', 'api'), 'API'], [doc('faq', 'preguntas-frecuentes'), s.nav.faq]];
+const here = new URL(Astro.url.pathname, Astro.site).href;
+const active = links.map(([l]) => l).filter((l) => !l.includes('#') && Astro.url.pathname.startsWith(l)).sort((a, b) => b.length - a.length)[0];
+const abs = (p: string) => new URL(p, Astro.site).href;
+const en = lang === 'en' ? here : abs(alt);
+const other = lang === 'es' ? 'en' : 'es';
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#0a0b0d">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  {current && <Fragment>
+    <link rel="canonical" href={here}>
+    <link rel="alternate" hreflang={lang} href={here}>
+    <link rel="alternate" hreflang={other} href={abs(alt)}>
+    <link rel="alternate" hreflang="x-default" href={en}>
+  </Fragment>}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloudminati">
+  <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={here}>
+  <meta property="og:image" content={abs(`/og-${lang}.png`)}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={`${s.hero.h1a} ${s.hero.h1b}`}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <slot name="head" />
+</head>
+<body class={current === 'docs' ? 'is-docs' : ''}>
+  <a class="skip" href="#main">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+  <header class="nav"><div class="wrap">
+    <a class="brand" href={home}><img src="/mark.svg" alt="" width="26" height="26">Cloudminati</a>
+    <nav aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+      {links.map(([href, label]) => <a href={href} aria-current={href === active ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="side">
+      <a class="gh" href={repo} aria-label="GitHub"><Icon name="brand-github" /></a>
+      <a href={alt} hreflang={other} lang={other} title={s.nav.otherName}>{s.nav.other}</a>
+      <a class="btn btn-white btn-sm" href={`${docsBase(lang)}${lang === 'es' ? 'inicio-rapido' : 'quickstart'}/`}>{s.nav.install}</a>
+      <details class="menu"><summary aria-label={s.docsUi.menu}><Icon name="menu-2" /></summary><nav aria-label={s.docsUi.menu}>{links.map(([href, label]) => <a href={href}>{label}</a>)}</nav></details>
+    </div>
+  </div></header>
+  <slot />
+  <footer class="site"><div class="wrap">
+    <span>© 2026 Cloudminati</span>
+    <a href={docsBase(lang)}>{s.footer.docs}</a>
+    <a href={`${docsBase(lang)}${lang === 'es' ? 'inicio-rapido' : 'quickstart'}/`}>{s.footer.install}</a>
+    <a href={doc('upgrade', 'actualizar')}>{s.footer.upgrade}</a>
+    <a href={doc('faq', 'preguntas-frecuentes')}>{s.nav.faq}</a>
+    <a href={doc('troubleshooting', 'problemas')}>{s.footer.help}</a>
+    <a href={repo}>GitHub</a>
+    <a href={`${repo}/issues`}>{s.footer.issues}</a>
+    <a href={`${repo}/security/advisories/new`}>{s.footer.security}</a>
+    <a href={alt} hreflang={other}>{s.nav.otherName}</a>
+  </div></footer>
+  <script is:inline src="/js/nav.js" defer></script>
+  <slot name="scripts" />
+</body>
+</html>

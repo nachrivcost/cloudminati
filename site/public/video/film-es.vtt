@@ -1,0 +1,139 @@
+WEBVTT
+
+00:01.000 --> 00:02.861
+Lunes, nueve de la mañana.
+
+00:02.861 --> 00:05.900
+Se publica una vulnerabilidad crítica en PHP.
+
+00:06.200 --> 00:08.751
+Y la primera pregunta es siempre la misma:
+
+00:08.751 --> 00:10.470
+¿a qué clientes les afecta?
+
+00:10.900 --> 00:14.333
+Ciento cincuenta clientes. Mil doscientas cuentas.
+
+00:14.333 --> 00:17.130
+Cada cliente, en su propia organización.
+
+00:17.800 --> 00:19.971
+Hay que entrar cuenta por cuenta.
+
+00:19.971 --> 00:21.380
+Máquina por máquina.
+
+00:22.200 --> 00:24.193
+Y mientras tanto, llega lo demás.
+
+00:24.193 --> 00:27.317
+Clusters de Kubernetes que se han quedado sin soporte.
+
+00:27.317 --> 00:30.710
+Certificados firmados con algoritmos que ya no son seguros.
+
+00:31.100 --> 00:33.357
+Cada aviso obliga a empezar otra vez.
+
+00:33.357 --> 00:36.880
+Y sin la lista de afectados, no se puede empezar a corregir.
+
+00:39.230 --> 00:41.050
+O puedes usar Cloudminati.
+
+00:45.580 --> 00:48.322
+Buscas la versión afectada y, al instante,
+
+00:48.322 --> 00:51.720
+ves qué clientes, qué cuentas y qué recursos la usan.
+
+00:55.230 --> 00:57.475
+Lo mismo para los clusters sin soporte,
+
+00:57.475 --> 01:00.190
+y para los certificados con algoritmos antiguos.
+
+01:00.500 --> 01:02.880
+Y para cualquier otra versión:
+
+01:02.880 --> 01:06.100
+MySQL o PostgreSQL, en RDS y en Cloud SQL.
+
+01:06.100 --> 01:08.480
+Los runtimes de tus funciones.
+
+01:08.480 --> 01:10.440
+O una librería concreta.
+
+01:11.380 --> 01:13.660
+Reunir la lista ya no lleva horas.
+
+01:13.980 --> 01:17.600
+Porque cuando llega la pregunta, el inventario ya está hecho.
+
+01:18.450 --> 01:21.971
+Todo parte de un único punto: tu instancia de Cloudminati,
+
+01:21.971 --> 01:24.470
+desplegada en tu propia infraestructura.
+
+01:25.050 --> 01:29.712
+Desde ahí, una sola identidad entra en cada cuenta con un rol de solo lectura.
+
+01:29.712 --> 01:32.270
+Sin claves repartidas entre tus clientes,
+
+01:32.270 --> 01:34.430
+y sin permiso para modificar nada.
+
+01:34.680 --> 01:38.707
+Con ese rol consulta al proveedor cloud qué hay en la cuenta:
+
+01:38.707 --> 01:42.920
+máquinas, clusters, bases de datos, balanceadores, certificados.
+
+01:42.880 --> 01:46.293
+Tanto en AWS como en Google Cloud:
+
+01:46.293 --> 01:49.527
+EC2 y Compute Engine, EKS y GKE,
+
+01:49.527 --> 01:53.120
+RDS y Cloud SQL, Lambda y Cloud Run.
+
+01:53.300 --> 01:56.740
+Pero ahí no aparece el software que corre dentro de una máquina.
+
+01:56.890 --> 02:01.413
+Para eso está el agente: un contenedor opcional que lee, sin tocar nada,
+
+02:01.413 --> 02:04.270
+los paquetes, los lenguajes y las librerías.
+
+02:04.840 --> 02:06.177
+Y ahí está.
+
+02:06.177 --> 02:10.990
+PHP 7.4.33, en un servidor web de Valtoria Hotels.
+
+02:14.620 --> 02:18.534
+Y cuando se crean cuentas nuevas en tus organizaciones de AWS,
+
+02:18.534 --> 02:21.440
+el autodiscovery las detecta automáticamente.
+
+02:22.510 --> 02:26.336
+Tu agente de IA puede hacer las mismas preguntas, por MCP.
+
+02:26.336 --> 02:29.730
+Y el inventario criptográfico se exporta como CBOM.
+
+02:30.610 --> 02:34.180
+Probado con cinco mil cuentas y casi un millón de recursos,
+
+02:34.180 --> 02:36.560
+con respuestas en menos de un segundo.
+
+02:41.010 --> 02:43.870
+Cloudminati. La nube que todo lo ve.

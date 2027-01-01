@@ -1,0 +1,84 @@
+{
+  "protoPayload": {
+    "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+    "status": {},
+    "authenticationInfo": {
+      "principalEmail": "111122223333@cloudservices.gserviceaccount.com",
+      "principalSubject": "serviceAccount:111122223333@cloudservices.gserviceaccount.com"
+    },
+    "requestMetadata": {
+      "callerSuppliedUserAgent": "example-agent",
+      "requestAttributes": {
+        "time": "2026-11-17T14:41:11.353992Z",
+        "auth": {}
+      },
+      "destinationAttributes": {}
+    },
+    "serviceName": "compute.googleapis.com",
+    "methodName": "v1.compute.instances.delete",
+    "authorizationInfo": [
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-293ccf46-ex4o",
+        "permission": "compute.instances.delete",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-293ccf46-ex4o",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      }
+    ],
+    "resourceName": "projects/111122223333/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-293ccf46-ex4o",
+    "request": {
+      "@type": "type.googleapis.com/compute.instances.delete",
+      "requestId": "4ff5fd58-a9bc-23bd-1eeb-f8d1844519e6",
+      "noGracefulShutdown": false
+    },
+    "response": {
+      "status": "RUNNING",
+      "zone": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d",
+      "name": "operation-5248178148726-52599e8a26ff5-3877184f-2a44666a",
+      "selfLink": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/operations/operation-5248178148726-52599e8a26ff5-3877184f-2a44666a",
+      "targetId": "424254388781651852",
+      "id": "1938317269791329469",
+      "@type": "type.googleapis.com/operation",
+      "operationType": "delete",
+      "progress": "0",
+      "insertTime": "2026-11-17T06:41:11.265-08:00",
+      "targetLink": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-293ccf46-ex4o",
+      "user": "111122223333@cloudservices.gserviceaccount.com",
+      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/operations/1938317269791329469",
+      "startTime": "2026-11-17T06:41:11.296-08:00",
+      "clientOperationId": "4ff5fd58-a9bc-23bd-1eeb-f8d1844519e6"
+    },
+    "resourceLocation": {
+      "currentLocations": [
+        "europe-west1-d"
+      ]
+    }
+  },
+  "insertId": "-2slksrz6mz2u",
+  "resource": {
+    "type": "gce_instance",
+    "labels": {
+      "instance_id": "424254388781651852",
+      "project_id": "example-stg",
+      "zone": "europe-west1-d"
+    }
+  },
+  "timestamp": "2026-11-17T14:41:10.894206Z",
+  "severity": "NOTICE",
+  "labels": {
+    "compute.googleapis.com/instance_group_manager/zone": "europe-west1-d",
+    "compute.googleapis.com/instance_group_manager/name": "gke-stg-cluster-stg-pool-293ccf46-grp",
+    "compute.googleapis.com/root_trigger_id": "2987b815-867b-8972-abf4-39f3ed5b4978"
+  },
+  "logName": "projects/example-stg/logs/cloudaudit.googleapis.com%2Factivity",
+  "operation": {
+    "id": "operation-5248178148726-52599e8a26ff5-3877184f-2a44666a",
+    "producer": "compute.googleapis.com",
+    "first": true
+  },
+  "receiveTimestamp": "2026-11-17T14:41:11.545378449Z"
+}

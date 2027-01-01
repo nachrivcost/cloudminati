@@ -1,0 +1,187 @@
+image:
+  repository: ghcr.io/nachrivcost/cloudminati
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Secrets to pull a private image, e.g. [{name: ghcr}].
+imagePullSecrets: []
+
+# Key-encryption key of the stored credentials (generate one with: cloudminati keys generate). Back it
+# up with the database: without it the cloud credentials cannot be read.
+kek:
+  value: ""
+  # Or an existing Secret with the key under "kek".
+  existingSecret: ""
+  # A retired key still accepted while rotating, under "kek-retired" of the same Secret.
+  retired: false
+
+# First administrator. Without it, the web pods log a one-time setup token.
+bootstrapAdmin:
+  email: ""
+  # Secret with the password under "password".
+  existingSecret: ""
+
+config:
+  logLevel: info
+  logFormat: json
+  # false only to serve plain HTTP without TLS in front.
+  cookieSecure: true
+  # Addresses or CIDR prefixes of the proxies in front (ingress controller pods, load balancer) whose
+  # X-Forwarded-For and X-Forwarded-Proto are trusted, e.g. the pod CIDR. Empty: the sign-in rate
+  # limit counts every client behind the Ingress as one address.
+  trustedProxies: []
+  # Internal networks (CIDR) where the scanner may pull images, e.g. a private registry. Others are refused.
+  scannerAllowedNetworks: []
+  # true sends registry credentials to registries that only answer over plain HTTP.
+  scannerAllowHTTP: false
+  awsRoleTemplateURL: ""
+  syncInterval: ""
+  workerConcurrency: ""
+
+# TLS in the listeners themselves, for a LoadBalancer Service without an Ingress: a kubernetes.io/tls
+# Secret used by the web and agents endpoints.
+tls:
+  existingSecret: ""
+
+# Extra environment for every pod, e.g. HTTPS_PROXY or AWS_REGION. It also reaches ingest, which
+# faces the internet: no cloud credentials here.
+env: []
+envFrom: []
+extraVolumes: []
+extraVolumeMounts: []
+
+serviceAccount:
+  create: true
+  # Defaults to the release's full name.
+  name: ""
+  # Cloud identity of the hub: eks.amazonaws.com/role-arn with IRSA or iam.gke.io/gcp-service-account
+  # with GKE Workload Identity. EKS Pod Identity needs no annotation. The ingest pods use their own
+  # account, <name>-ingest, without it.
+  annotations: {}
+
+web:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  service:
+    # ClusterIP, or LoadBalancer to expose it without an Ingress (internal or external by annotations).
+    type: ClusterIP
+    port: 80
+    annotations: {}
+    loadBalancerClass: ""
+    loadBalancerSourceRanges: []
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    # [{secretName: cloudminati-web-tls, hosts: [cloudminati.example.com]}]
+    tls: []
+  # Sources allowed by the NetworkPolicy; empty allows any.
+  networkPolicyFrom: []
+  pdb:
+    enabled: true
+    maxUnavailable: 1
+
+# The agents endpoint (/agent/v1 only), independent of the web one.
+ingest:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 1Gi
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+    loadBalancerClass: ""
+    loadBalancerSourceRanges: []
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    tls: []
+  networkPolicyFrom: []
+  pdb:
+    enabled: true
+    maxUnavailable: 1
+
+worker:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 4Gi
+  # Image layers during a scan; keep it above CLOUDMINATI_SCANNER_TMP_DIR_LIMIT (10 GiB by default).
+  scratchSize: 12Gi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+  pdb:
+    enabled: false
+    maxUnavailable: 1
+
+# Every pod runs `cloudminati migrate` in an init container before it starts; the runs are serialised
+# with an advisory lock.
+migrations:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+postgresql:
+  # A single PostgreSQL pod with the official image, for small installations. Use a managed database
+  # or an operator in production, with externalDatabase.
+  bundled: true
+  image:
+    repository: postgres
+    tag: "17"
+    pullPolicy: IfNotPresent
+  auth:
+    username: cloudminati
+    database: cloudminati
+    # Generated and kept on upgrades when empty.
+    password: ""
+    # Or an existing Secret with the password under "password".
+    existingSecret: ""
+  persistence:
+    size: 20Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 4Gi
+
+externalDatabase:
+  # postgres://user@host:5432/cloudminati?sslmode=verify-full, without the password.
+  url: ""
+  password: ""
+  existingSecret: ""
+  existingSecretKey: password
+
+networkPolicy:
+  enabled: false
+  # Sources allowed to scrape the metrics port (9464) of every pod; empty allows none.
+  metricsFrom: []
+
+podAnnotations: {}
+priorityClassName: ""
+nodeSelector: {}
+tolerations: []
+affinity: {}

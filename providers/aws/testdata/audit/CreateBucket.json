@@ -1,0 +1,91 @@
+{
+  "eventVersion": "1.11",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLEID:session",
+    "arn": "arn:aws:sts::111122223333:assumed-role/TerraformCrossAccountRole/aws-go-sdk-1141937634397786837",
+    "accountId": "111122223333",
+    "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAEXAMPLEID:session",
+        "arn": "arn:aws:iam::111122223333:role/TerraformCrossAccountRole",
+        "accountId": "111122223333",
+        "userName": "TerraformCrossAccountRole"
+      },
+      "attributes": {
+        "creationDate": "2026-11-09T21:15:34Z",
+        "mfaAuthenticated": "false"
+      }
+    }
+  },
+  "eventTime": "2026-11-09T21:15:35Z",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "CreateBucket",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "192.0.2.10",
+  "userAgent": "example-agent",
+  "requestParameters": {
+    "CreateBucketConfiguration": {
+      "LocationConstraint": "eu-west-1",
+      "xmlns": "http://s3.amazonaws.com/doc/2006-03-01/",
+      "Tags": {
+        "Tag": [
+          {
+            "Value": "example",
+            "Key": "costCenter"
+          },
+          {
+            "Value": "pre",
+            "Key": "environment"
+          },
+          {
+            "Value": "example",
+            "Key": "owner"
+          },
+          {
+            "Value": "app-platform",
+            "Key": "project"
+          },
+          {
+            "Value": "app-pro",
+            "Key": "role"
+          },
+          {
+            "Value": "terraform",
+            "Key": "builtWith"
+          }
+        ]
+      }
+    },
+    "bucketName": "pre-app-platform-demo-agent",
+    "Host": "pre-app-platform-demo-agent.s3.eu-west-1.amazonaws.com",
+    "x-amz-acl": "private"
+  },
+  "responseElements": null,
+  "additionalEventData": {
+    "SignatureVersion": "SigV4",
+    "CipherSuite": "TLS_AES_128_GCM_SHA256",
+    "bytesTransferredIn": 488,
+    "startTime": 1794258935049,
+    "AuthenticationMethod": "AuthHeader",
+    "endTime": 1794258935646,
+    "x-amz-id-2": "52iWem5QISYqXVH3xLqMQwvW6nTkHm7q7ywK9aWdeez6nMj166MyS97ZKnYZoh5TWAzstuAd6YwHeVXVFuuNNu/d3B5hYw1N",
+    "httpStatusCode": 200,
+    "bytesTransferredOut": 0
+  },
+  "requestID": "PAEBUB7WUF3XMDLF",
+  "eventID": "12dd2651-a742-4951-29ef-b9b1a5c74371",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Management",
+  "tlsDetails": {
+    "tlsVersion": "TLSv1.3",
+    "cipherSuite": "TLS_AES_128_GCM_SHA256",
+    "clientProvidedHostHeader": "pre-app-platform-demo-agent.s3.eu-west-1.amazonaws.com",
+    "keyExchange": "x25519"
+  }
+}

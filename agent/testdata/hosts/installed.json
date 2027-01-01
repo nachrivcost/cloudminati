@@ -1,0 +1,13 @@
+{
+    "packages": [
+        {
+            "name": "monolog/monolog",
+            "version": "3.8.1",
+            "version_normalized": "3.8.1.0",
+            "type": "library",
+            "install-path": "../monolog/monolog"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

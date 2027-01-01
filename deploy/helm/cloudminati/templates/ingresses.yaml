@@ -1,0 +1,40 @@
+{{- range $c := list "web" "ingest" }}
+{{- $i := (index $.Values $c).ingress }}
+{{- if $i.enabled }}
+{{- if not $i.hosts }}{{ fail (printf "%s.ingress.hosts is required with %s.ingress.enabled" $c $c) }}{{ end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+  {{- with $i.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $i.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with $i.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range $i.hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: {{ ternary "/agent/v1/" "/" (eq $c "ingest") }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+                port:
+                  name: {{ ternary "https" "http" (ne $.Values.tls.existingSecret "") }}
+    {{- end }}
+{{- end }}
+{{- end }}

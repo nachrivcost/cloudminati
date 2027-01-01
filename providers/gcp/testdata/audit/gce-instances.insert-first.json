@@ -1,0 +1,300 @@
+{
+  "protoPayload": {
+    "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+    "status": {},
+    "authenticationInfo": {
+      "principalEmail": "service-111122223333@container-engine-robot.iam.gserviceaccount.com",
+      "principalSubject": "serviceAccount:service-111122223333@container-engine-robot.iam.gserviceaccount.com"
+    },
+    "requestMetadata": {
+      "callerSuppliedUserAgent": "example-agent",
+      "requestAttributes": {
+        "time": "2026-11-17T09:05:00.565007Z",
+        "auth": {}
+      },
+      "destinationAttributes": {}
+    },
+    "serviceName": "compute.googleapis.com",
+    "methodName": "v1.compute.instances.insert",
+    "authorizationInfo": [
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.instances.create",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/disks/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.disks.create",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/disks/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.disks"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/disks/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.disks.setLabels",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/disks/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.disks"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/regions/europe-west1/subnetworks/stg-private-subnet",
+        "permission": "compute.subnetworks.use",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/regions/europe-west1/subnetworks/stg-private-subnet",
+          "type": "compute.subnetworks"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.instances.setMetadata",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.instances.setTags",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.instances.setLabels",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      },
+      {
+        "resource": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+        "permission": "compute.instances.setServiceAccount",
+        "granted": true,
+        "resourceAttributes": {
+          "service": "compute",
+          "name": "projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+          "type": "compute.instances"
+        },
+        "permissionType": "ADMIN_WRITE"
+      }
+    ],
+    "resourceName": "projects/111122223333/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+    "request": {
+      "disks": [
+        {
+          "boot": true,
+          "deviceName": "persistent-disk-0",
+          "type": "PERSISTENT",
+          "autoDelete": true,
+          "initializeParams": {
+            "labels": [
+              {
+                "value": "59zft7bymnfbcycmpxlwsxjrva5lxqx7kgdqo5mhygo57c19mjan",
+                "key": "goog-gke-cluster-id-base32"
+              },
+              {
+                "value": "",
+                "key": "goog-gke-node"
+              },
+              {
+                "value": "on-demand",
+                "key": "goog-gke-node-pool-provisioning-model"
+              },
+              {
+                "value": "",
+                "key": "goog-gke-volume"
+              },
+              {
+                "value": "europe-west1",
+                "key": "goog-k8s-cluster-location"
+              },
+              {
+                "value": "stg-cluster",
+                "key": "goog-k8s-cluster-name"
+              },
+              {
+                "value": "stg-pool-v2",
+                "key": "goog-k8s-node-pool-name"
+              }
+            ],
+            "diskType": "projects/111122223333/zones/europe-west1-d/diskTypes/pd-standard",
+            "diskSizeGb": "100",
+            "sourceImage": "https://www.googleapis.com/compute/v1/projects/gke-node-images/global/images/gke-1365-gke1982000-cos-129-19506-578-9-c-pre",
+            "onUpdateAction": "RECREATE_DISK_IF_SOURCE_CHANGED",
+            "guestOsFeatures": [
+              {
+                "type": "UEFI_COMPATIBLE"
+              }
+            ]
+          },
+          "mode": "READ_WRITE"
+        }
+      ],
+      "shieldedInstanceConfig": {
+        "enableVtpm": true,
+        "enableIntegrityMonitoring": true,
+        "enableSecureBoot": false
+      },
+      "tags": {
+        "tags": [
+          "stg-pool",
+          "private",
+          "gke-stg-cluster-dcd154bc-node"
+        ]
+      },
+      "@type": "type.googleapis.com/compute.instances.insert",
+      "requestId": "ca1f9259-71e8-9f2d-e181-5a221716cd5a",
+      "networkPerformanceConfig": {
+        "totalEgressBandwidthTier": "DEFAULT"
+      },
+      "networkInterfaces": [
+        {
+          "stackType": "IPV4_ONLY",
+          "aliasIpRanges": [
+            {
+              "subnetworkRangeName": "gke-stg-cluster-pods-dcd154bc",
+              "ipCidrRange": "/24"
+            }
+          ],
+          "subnetwork": "https://www.googleapis.com/compute/v1/projects/example-stg/regions/europe-west1/subnetworks/stg-private-subnet",
+          "network": "https://www.googleapis.com/compute/v1/projects/example-stg/global/networks/stg-vpc",
+          "name": "nic0"
+        }
+      ],
+      "labels": [
+        {
+          "key": "goog-gke-cluster-id-base32",
+          "value": "59zft7bymnfbcycmpxlwsxjrva5lxqx7kgdqo5mhygo57c19mjan"
+        },
+        {
+          "value": "",
+          "key": "goog-gke-cost-management"
+        },
+        {
+          "value": "",
+          "key": "goog-gke-node"
+        },
+        {
+          "value": "on-demand",
+          "key": "goog-gke-node-pool-provisioning-model"
+        },
+        {
+          "value": "europe-west1",
+          "key": "goog-k8s-cluster-location"
+        },
+        {
+          "value": "stg-cluster",
+          "key": "goog-k8s-cluster-name"
+        },
+        {
+          "value": "stg-pool-v2",
+          "key": "goog-k8s-node-pool-name"
+        }
+      ],
+      "name": "gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+      "serviceAccounts": [
+        {
+          "scopes": [
+            "https://www.googleapis.com/auth/cloud-platform"
+          ],
+          "email": "stg-gke-nodes@example-stg.iam.gserviceaccount.com"
+        }
+      ],
+      "machineType": "projects/111122223333/zones/europe-west1-d/machineTypes/e2-standard-2",
+      "scheduling": {
+        "preemptible": false,
+        "automaticRestart": true,
+        "provisioningModel": "STANDARD",
+        "onHostMaintenance": "MIGRATE"
+      }
+    },
+    "response": {
+      "operationType": "insert",
+      "@type": "type.googleapis.com/operation",
+      "targetId": "1257177343469869443",
+      "insertTime": "2026-11-17T01:05:00.421-08:00",
+      "progress": "0",
+      "user": "service-111122223333@container-engine-robot.iam.gserviceaccount.com",
+      "clientOperationId": "ca1f9259-71e8-9f2d-e181-5a221716cd5a",
+      "id": "1968419727339556824",
+      "status": "RUNNING",
+      "name": "operation-8735228219177-991362582334d-d879b992-c55d836e",
+      "targetLink": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-g8vx",
+      "zone": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d",
+      "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/operations/1968419727339556824",
+      "startTime": "2026-11-17T01:05:00.493-08:00",
+      "selfLink": "https://www.googleapis.com/compute/v1/projects/example-stg/zones/europe-west1-d/operations/operation-8735228219177-991362582334d-d879b992-c55d836e"
+    },
+    "metadata": {
+      "usedResources": {
+        "attachedDisks": [
+          {
+            "sourceImageId": "1595884292118913951",
+            "isBootDisk": true,
+            "sourceImage": "https://www.googleapis.com/compute/v1/projects/238739202978/global/images/gke-1365-gke1982000-cos-129-19506-578-9-c-pre"
+          }
+        ]
+      },
+      "parentResource": {
+        "parentResourceId": "cda435ea5e4d1a53c4317e7367c7694adf33aade1a7f4b93dfa46bab49af733f",
+        "parentResourceType": "gke_cluster"
+      }
+    },
+    "resourceLocation": {
+      "currentLocations": [
+        "europe-west1-d"
+      ]
+    }
+  },
+  "insertId": "-hynwvzr7azk",
+  "resource": {
+    "type": "gce_instance",
+    "labels": {
+      "instance_id": "1257177343469869443",
+      "project_id": "example-stg",
+      "zone": "europe-west1-d"
+    }
+  },
+  "timestamp": "2026-11-17T09:04:59.758797Z",
+  "severity": "NOTICE",
+  "labels": {
+    "compute.googleapis.com/instance_group_manager/zone": "europe-west1-d",
+    "compute.googleapis.com/instance_group_manager/name": "gke-stg-cluster-stg-pool-v-f513bd81-grp",
+    "compute.googleapis.com/root_trigger_id": "65d29f27-11d4-737c-3b3a-51de514477bf"
+  },
+  "logName": "projects/example-stg/logs/cloudaudit.googleapis.com%2Factivity",
+  "operation": {
+    "id": "operation-8735228219177-991362582334d-d879b992-c55d836e",
+    "producer": "compute.googleapis.com",
+    "first": true
+  },
+  "receiveTimestamp": "2026-11-17T09:05:01.223821703Z"
+}

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cloudminati
+description: Cloudminati instance, the web UI and API, the agents endpoint and the workers, with a bundled or external PostgreSQL.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.27.0-0"

@@ -1,0 +1,20 @@
+{{- range $c := list "web" "ingest" "worker" }}
+{{- $v := index $.Values $c }}
+{{- if $v.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+spec:
+  maxUnavailable: {{ $v.pdb.maxUnavailable }}
+  selector:
+    matchLabels:
+      {{- include "cloudminati.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $c }}
+{{- end }}
+{{- end }}

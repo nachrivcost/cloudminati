@@ -1,0 +1,5 @@
+# Called vulnerabilities accepted, one OSV id per line with its reason.
+# blakesmith/ar (no fix) is only used by Syft's deb-archive-cataloger, never selected (internal/syftmap).
+GO-2026-6905
+# Same blakesmith/ar package and reason as GO-2026-6905 (no fix).
+GO-2026-7043

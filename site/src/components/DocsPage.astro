@@ -1,0 +1,48 @@
+---
+import '../styles/docs.css';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import DocsSearch from './DocsSearch.astro';
+import { t, sections, docsBase, type Lang } from '../i18n';
+import { docsFor, grouped, slugOf, type Doc } from '../lib/docs';
+
+interface Props { lang: Lang; doc: Doc }
+const { lang, doc } = Astro.props;
+const s = t[lang];
+const all = await docsFor(lang);
+const i = all.findIndex((d) => d.id === doc.id);
+const prev = all[i - 1], next = all[i + 1];
+const { Content, headings } = await render(doc);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const other = lang === 'es' ? 'en' : 'es';
+const alt = `${docsBase(other)}${doc.data.alt}/`;
+const here = slugOf(doc);
+---
+<Base lang={lang} title={`${doc.data.title} · Cloudminati`} description={doc.data.description} alt={alt} current="docs">
+<div class="docs-shell wrap">
+  <aside class="docs-nav" aria-label={s.docsUi.home}>
+    <DocsSearch lang={lang} />
+    <details open id="docnav"><summary>{s.docsUi.menu}<Icon name="chevron-down" /></summary>
+    {grouped(all).map(([sec, items]) => (
+      <div class="grp"><p>{sections[lang][sec]}</p><ul>{items.map((d) => <li><a href={`${docsBase(lang)}${slugOf(d)}/`} aria-current={slugOf(d) === here ? 'page' : undefined}>{d.data.title}</a></li>)}</ul></div>
+    ))}
+    </details>
+  </aside>
+  <main id="main" class="doc">
+    <p class="kick-crumb"><a href={docsBase(lang)}>{s.docsUi.home}</a><span>/</span>{sections[lang][doc.data.section]}</p>
+    <h1>{doc.data.title}</h1>
+    <p class="doc-lede">{doc.data.description}</p>
+    <article class="prose"><Content /></article>
+    <nav class="pager" aria-label={lang === 'es' ? 'Paginación' : 'Pagination'}>
+      {prev ? <a class="prev" href={`${docsBase(lang)}${slugOf(prev)}/`}><small>{s.docsUi.prev}</small><span>{prev.data.title}</span></a> : <span />}
+      {next ? <a class="next" href={`${docsBase(lang)}${slugOf(next)}/`}><small>{s.docsUi.next}</small><span>{next.data.title}</span></a> : <span />}
+    </nav>
+  </main>
+  <aside class="toc" aria-label={s.docsUi.onThisPage}>
+    {toc.length > 0 && <><p>{s.docsUi.onThisPage}</p><ul>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></>}
+    <a class="alt" href={alt} hreflang={other} lang={other}><Icon name="language" />{s.docsUi.edit}</a>
+  </aside>
+</div>
+<Fragment slot="scripts"><script is:inline src="/js/docs.js" defer></script><script is:inline src="/js/docsearch.js" defer></script></Fragment>
+</Base>

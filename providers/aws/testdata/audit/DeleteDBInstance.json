@@ -1,0 +1,154 @@
+{
+  "eventVersion": "1.11",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLEID:session",
+    "arn": "arn:aws:sts::111122223333:assumed-role/TerraformCrossAccountRole/botocore-session-1793809786",
+    "accountId": "111122223333",
+    "accessKeyId": "ASIAIOSFODNN7EXAMPLE",
+    "sessionContext": {
+      "sessionIssuer": {
+        "type": "Role",
+        "principalId": "AROAEXAMPLEID:session",
+        "arn": "arn:aws:iam::111122223333:role/TerraformCrossAccountRole",
+        "accountId": "111122223333",
+        "userName": "TerraformCrossAccountRole"
+      },
+      "attributes": {
+        "creationDate": "2026-11-04T16:29:46Z",
+        "mfaAuthenticated": "false"
+      }
+    }
+  },
+  "eventTime": "2026-11-04T16:51:14Z",
+  "eventSource": "rds.amazonaws.com",
+  "eventName": "DeleteDBInstance",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "192.0.2.10",
+  "userAgent": "example-agent",
+  "requestParameters": {
+    "dBInstanceIdentifier": "demo-lab-t5-cmk",
+    "skipFinalSnapshot": true,
+    "deleteAutomatedBackups": true
+  },
+  "responseElements": {
+    "dBInstanceIdentifier": "demo-lab-t5-cmk",
+    "dBInstanceClass": "db.t4g.micro",
+    "engine": "postgres",
+    "dBInstanceStatus": "deleting",
+    "masterUsername": "labadmin",
+    "endpoint": {
+      "address": "demo-lab-t5-cmk.rjq4jiskuh5e.eu-west-1.rds.amazonaws.com",
+      "port": 5432,
+      "hostedZoneId": "Z29XKXDKYMONMX"
+    },
+    "allocatedStorage": 20,
+    "instanceCreateTime": "2026-11-04T16:39:52Z",
+    "preferredBackupWindow": "04:34-05:04",
+    "backupRetentionPeriod": 1,
+    "dBSecurityGroups": [],
+    "vpcSecurityGroups": [
+      {
+        "vpcSecurityGroupId": "sg-0422bb43a6cd466fa",
+        "status": "active"
+      }
+    ],
+    "dBParameterGroups": [
+      {
+        "dBParameterGroupName": "default.postgres18",
+        "parameterApplyStatus": "in-sync"
+      }
+    ],
+    "availabilityZone": "eu-west-1b",
+    "dBSubnetGroup": {
+      "dBSubnetGroupName": "demo-lab-rds",
+      "dBSubnetGroupDescription": "demo lab",
+      "vpcId": "vpc-0ab5d2f51ba261525",
+      "subnetGroupStatus": "Complete",
+      "subnets": [
+        {
+          "subnetIdentifier": "subnet-0e2a7a8b88862acfc",
+          "subnetAvailabilityZone": {
+            "name": "eu-west-1c"
+          },
+          "subnetOutpost": {},
+          "subnetStatus": "Active"
+        },
+        {
+          "subnetIdentifier": "subnet-0935379b4b6e3d9f1",
+          "subnetAvailabilityZone": {
+            "name": "eu-west-1b"
+          },
+          "subnetOutpost": {},
+          "subnetStatus": "Active"
+        },
+        {
+          "subnetIdentifier": "subnet-08dfdcff58ae274ee",
+          "subnetAvailabilityZone": {
+            "name": "eu-west-1a"
+          },
+          "subnetOutpost": {},
+          "subnetStatus": "Active"
+        }
+      ]
+    },
+    "preferredMaintenanceWindow": "wed:22:24-wed:22:54",
+    "upgradeRolloutOrder": "second",
+    "pendingModifiedValues": {},
+    "latestRestorableTime": "2026-11-04T16:44:05Z",
+    "multiAZ": false,
+    "engineVersion": "18.3",
+    "autoMinorVersionUpgrade": true,
+    "readReplicaDBInstanceIdentifiers": [],
+    "licenseModel": "postgresql-license",
+    "iops": 3000,
+    "storageThroughput": 125,
+    "optionGroupMemberships": [
+      {
+        "optionGroupName": "default:postgres-18",
+        "status": "in-sync"
+      }
+    ],
+    "publiclyAccessible": false,
+    "storageType": "gp3",
+    "dbInstancePort": 0,
+    "storageEncrypted": true,
+    "kmsKeyId": "arn:aws:kms:eu-west-1:111122223333:key/653ce9af-7fe3-2176-b18a-aebaff4f36f6",
+    "dbiResourceId": "db-NSIVHTOFKKQSBLXY1J9VO8SIB8",
+    "cACertificateIdentifier": "",
+    "domainMemberships": [],
+    "copyTagsToSnapshot": false,
+    "monitoringInterval": 0,
+    "dBInstanceArn": "arn:aws:rds:eu-west-1:111122223333:db:demo-lab-t5-cmk",
+    "iAMDatabaseAuthenticationEnabled": false,
+    "databaseInsightsMode": "standard",
+    "performanceInsightsEnabled": false,
+    "deletionProtection": false,
+    "associatedRoles": [],
+    "httpEndpointEnabled": false,
+    "tagList": [
+      {
+        "key": "demo-lab",
+        "value": "true"
+      }
+    ],
+    "customerOwnedIpEnabled": false,
+    "networkType": "IPV4",
+    "backupTarget": "region",
+    "dedicatedLogVolume": false,
+    "engineLifecycleSupport": "open-source-rds-extended-support",
+    "vPCNetworkingEnabled": true
+  },
+  "requestID": "b8a5687b-3be2-5af7-db5e-675e285e641a",
+  "eventID": "214467a5-5f49-679b-e269-86f2c24a71c6",
+  "readOnly": false,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Management",
+  "tlsDetails": {
+    "tlsVersion": "TLSv1.3",
+    "cipherSuite": "TLS_AES_128_GCM_SHA256",
+    "clientProvidedHostHeader": "rds.eu-west-1.amazonaws.com"
+  }
+}

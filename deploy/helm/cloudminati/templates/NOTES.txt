@@ -1,0 +1,15 @@
+Cloudminati {{ .Chart.AppVersion }} is starting in {{ .Release.Namespace }}.
+
+UI and API: service {{ include "cloudminati.fullname" . }}-web{{ if .Values.web.ingress.enabled }}, https://{{ first .Values.web.ingress.hosts }}{{ end }}
+Agents endpoint: service {{ include "cloudminati.fullname" . }}-ingest{{ if .Values.ingest.ingress.enabled }}, https://{{ first .Values.ingest.ingress.hosts }}{{ end }}
+{{- if not .Values.bootstrapAdmin.email }}
+
+Until the first administrator exists, each web pod logs a one-time setup token:
+  kubectl -n {{ .Release.Namespace }} logs -l app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=web -c web | grep setup_token
+{{- end }}
+
+Back up the database and the key-encryption key (Secret {{ include "cloudminati.kekSecret" . }}).
+{{- if .Values.postgresql.bundled }}
+The bundled PostgreSQL suits small installations; use a managed database in production (externalDatabase).
+Its data volume and password Secret are kept on uninstall.
+{{- end }}

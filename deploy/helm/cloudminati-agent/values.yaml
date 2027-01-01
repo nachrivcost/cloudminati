@@ -1,0 +1,77 @@
+image:
+  repository: ghcr.io/nachrivcost/cloudminati-agent
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Secrets to pull a private image, e.g. [{name: ghcr}].
+imagePullSecrets: []
+
+# Optional hints to link the agent to its cluster. GKE gives the name by its metadata server; on EKS,
+# without them, the cluster is found by the EC2 instances of its nodes.
+cluster:
+  # EKS ARN or GKE self-link.
+  id: ""
+  name: ""
+
+# https: the agent sends its report to the instance. bucket: it leaves it in the account's agents
+# bucket, read by the instance on each sync.
+transport: https
+
+ingest:
+  # Base URL of the agents endpoint, https only.
+  url: ""
+  # PEM of a private CA that signs the endpoint's certificate.
+  caBundle: ""
+
+token:
+  # Agent token (coa_…) from the Agents page; the chart stores it in a Secret.
+  value: ""
+  # Or an existing Secret with the token under the key "token".
+  existingSecret: ""
+
+bucket:
+  # s3://cloudminati-agents-<account> or gs://cloudminati-agents-<project>.
+  name: ""
+  # Region of an S3 bucket, when the pods do not get AWS_REGION from IRSA.
+  region: ""
+
+reportInterval: 6h
+
+certificates:
+  # Lists the kubernetes.io/tls secrets (list on secrets, cluster-wide) to send the fingerprint, dates
+  # and algorithms of each tls.crt; tls.key is never kept. Without it, only cert-manager
+  # Certificates are read, with no fingerprint.
+  readTLSSecrets: false
+
+imageScan:
+  pullSecrets:
+    # Reads the imagePullSecrets of the pods (get on secrets, cluster-wide) to scan in the cluster the
+    # images of registries the instance cannot reach. Only metadata leaves the cluster.
+    enabled: false
+    # Scratch space of one scan, layers plus extracted files: an image may take a third of it.
+    tmpSize: 6Gi
+    # Memory limit while scanning; replaces resources.limits.memory.
+    memoryLimit: 1Gi
+    # Sends the pull credentials to registries without TLS.
+    allowHTTP: false
+
+serviceAccount:
+  # Defaults to the release's full name.
+  name: ""
+  # For the bucket transport: iam.gke.io/gcp-service-account on GKE, eks.amazonaws.com/role-arn with
+  # IRSA. EKS Pod Identity needs no annotation.
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+podAnnotations: {}
+priorityClassName: ""
+nodeSelector: {}
+tolerations: []
+affinity: {}

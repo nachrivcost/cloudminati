@@ -1,0 +1,35 @@
+{{- range $c := list "web" "ingest" }}
+{{- $s := (index $.Values $c).service }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+  {{- with $s.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ $s.type }}
+  {{- if eq $s.type "LoadBalancer" }}
+  {{- with $s.loadBalancerClass }}
+  loadBalancerClass: {{ . }}
+  {{- end }}
+  {{- with $s.loadBalancerSourceRanges }}
+  loadBalancerSourceRanges:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- end }}
+  selector:
+    {{- include "cloudminati.selectorLabels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+  ports:
+    # Named https with TLS in the pod: ingress controllers then speak TLS to it.
+    - name: {{ ternary "https" "http" (ne $.Values.tls.existingSecret "") }}
+      port: {{ $s.port }}
+      targetPort: http
+{{- end }}

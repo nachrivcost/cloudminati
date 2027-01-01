@@ -1,0 +1,51 @@
+# Read-only and without secrets unless imageScan.pullSecrets or certificates.readTLSSecrets is on.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "cloudminati-agent.fullname" . }}
+  labels:
+    {{- include "cloudminati-agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "nodes"]
+    verbs: ["list"]
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    resourceNames: ["kube-system"]
+    verbs: ["get"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["list"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["list"]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["certificates"]
+    verbs: ["list"]
+  {{- if .Values.certificates.readTLSSecrets }}
+  # The API cannot restrict list to a secret type: the agent asks only for kubernetes.io/tls.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["list"]
+  {{- end }}
+  {{- if .Values.imageScan.pullSecrets.enabled }}
+  # Only the imagePullSecrets named by the pods: get, never list.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "cloudminati-agent.fullname" . }}
+  labels:
+    {{- include "cloudminati-agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "cloudminati-agent.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "cloudminati-agent.serviceAccount" . }}
+    namespace: {{ .Release.Namespace }}

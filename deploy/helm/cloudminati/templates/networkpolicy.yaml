@@ -1,0 +1,60 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- range $c := list "web" "ingest" "worker" }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "cloudminati.fullname" $ }}-{{ $c }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $c }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "cloudminati.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $c }}
+  policyTypes: ["Ingress"]
+  ingress:
+    {{- if ne $c "worker" }}
+    - ports:
+        - port: http
+      {{- with (index $.Values $c).networkPolicyFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    {{- with $.Values.networkPolicy.metricsFrom }}
+    - ports:
+        - port: metrics
+      from:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+{{- end }}
+{{- if .Values.postgresql.bundled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "cloudminati.postgresql" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cloudminati.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgresql
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "cloudminati.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgresql
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: postgresql
+      from:
+        - podSelector:
+            matchExpressions:
+              - {key: app.kubernetes.io/name, operator: In, values: [{{ .Chart.Name }}]}
+              - {key: app.kubernetes.io/instance, operator: In, values: [{{ .Release.Name }}]}
+              - {key: app.kubernetes.io/component, operator: In, values: [web, ingest, worker]}
+{{- end }}
+{{- end }}

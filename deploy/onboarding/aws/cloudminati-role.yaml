@@ -1,0 +1,242 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Read-only role that a Cloudminati instance assumes to inventory this account.
+
+Parameters:
+  ExternalId:
+    Type: String
+    MinLength: 2
+    MaxLength: 1224
+    AllowedPattern: '[\w+=,.@:\/-]*'
+    Description: ExternalId of the Cloudminati instance (shown in its UI).
+  TrustedPrincipalArn:
+    Type: String
+    AllowedPattern: 'arn:aws[a-z-]*:iam::[0-9]{12}:(user|role)/[\w+=,.@\/-]+'
+    Description: ARN of the hub identity of the Cloudminati instance (IAM user or role).
+  RoleName:
+    Type: String
+    Default: CloudminatiReadOnly
+    AllowedPattern: '[\w+=,.@-]{1,64}'
+  OrganizationDiscovery:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Only in the management account or a delegated administrator, to list the accounts of the organization.
+  AgentMailbox:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Create the bucket where agents leave their reports (cloudminati-agents-<account>) and the policy that lets machine roles write them.
+  OrgTrailBucket:
+    Type: String
+    Default: ""
+    AllowedPattern: '(|[a-z0-9][a-z0-9.-]{1,61}[a-z0-9])'
+    Description: Only in the log archive account, to read the organization trail instead of LookupEvents. Bucket of the trail; the role reads only the CloudTrail logs of this account's bucket.
+  OrgTrailKmsKeyArn:
+    Type: String
+    Default: ""
+    Description: KMS key of the trail logs, if they are encrypted with SSE-KMS.
+
+Conditions:
+  Discovery: !Equals [!Ref OrganizationDiscovery, "true"]
+  Mailbox: !Equals [!Ref AgentMailbox, "true"]
+  Trail: !Not [!Equals [!Ref OrgTrailBucket, ""]]
+  TrailKms: !And [!Condition Trail, !Not [!Equals [!Ref OrgTrailKmsKeyArn, ""]]]
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Cloudminati read-only inventory (metadata only, no data access).
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref TrustedPrincipalArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: CloudminatiReadOnly
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Inventory
+                Effect: Allow
+                Resource: "*"
+                Action:
+                  - ec2:DescribeInstances
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeRegions
+                  - ec2:DescribeRouteTables
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeVpcs
+                  - eks:ListClusters
+                  - eks:DescribeCluster
+                  - rds:DescribeDBInstances
+                  - rds:DescribeDBClusters
+                  - rds:ListTagsForResource
+                  - elasticloadbalancing:DescribeLoadBalancers
+                  - elasticloadbalancing:DescribeTags
+                  - elasticloadbalancing:DescribeListeners
+                  - elasticloadbalancing:DescribeSSLPolicies
+                  - cloudfront:ListDistributions
+                  - cloudfront:ListTagsForResource
+                  - s3:ListAllMyBuckets
+                  - s3:GetBucketLocation
+                  - s3:GetBucketTagging
+                  - lambda:ListFunctions
+                  - lambda:GetFunction
+                  - lambda:ListTags
+                  - acm:ListCertificates
+                  - acm:DescribeCertificate
+                  - acm:GetCertificate
+                  - acm:ListTagsForCertificate
+                  - kms:ListKeys
+                  - kms:ListAliases
+                  - kms:DescribeKey
+                  - kms:ListResourceTags
+                  - cloudtrail:LookupEvents
+              - Sid: ImagePull
+                Effect: Allow
+                Resource: "*"
+                Action:
+                  - ecr:GetAuthorizationToken
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:DescribeImages
+              - Sid: AgentMailboxList
+                Effect: Allow
+                Resource: !Sub arn:${AWS::Partition}:s3:::cloudminati-agents-${AWS::AccountId}
+                Action:
+                  - s3:ListBucket
+                Condition:
+                  StringLike:
+                    s3:prefix: cloudminati/agents/*
+                  StringEquals:
+                    aws:ResourceAccount: !Ref AWS::AccountId
+              - Sid: AgentMailboxRead
+                Effect: Allow
+                Resource: !Sub arn:${AWS::Partition}:s3:::cloudminati-agents-${AWS::AccountId}/cloudminati/agents/*
+                Action:
+                  - s3:GetObject
+                Condition:
+                  StringEquals:
+                    aws:ResourceAccount: !Ref AWS::AccountId
+        - !If
+          - Discovery
+          - PolicyName: CloudminatiDiscovery
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Sid: OrganizationAccounts
+                  Effect: Allow
+                  Resource: "*"
+                  Action:
+                    - organizations:ListAccounts
+          - !Ref AWS::NoValue
+        - !If
+          - Trail
+          - PolicyName: CloudminatiOrgTrail
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Sid: OrgTrailList
+                  Effect: Allow
+                  Resource: !Sub arn:${AWS::Partition}:s3:::${OrgTrailBucket}
+                  Action:
+                    - s3:ListBucket
+                  Condition:
+                    StringLike:
+                      s3:prefix: "*AWSLogs/o-*/CloudTrail/*"
+                    StringEquals:
+                      aws:ResourceAccount: !Ref AWS::AccountId
+                - Sid: OrgTrailRead
+                  Effect: Allow
+                  Resource: !Sub arn:${AWS::Partition}:s3:::${OrgTrailBucket}/*AWSLogs/o-*/CloudTrail/*
+                  Action:
+                    - s3:GetObject
+                  Condition:
+                    StringEquals:
+                      aws:ResourceAccount: !Ref AWS::AccountId
+                - !If
+                  - TrailKms
+                  - Sid: OrgTrailDecrypt
+                    Effect: Allow
+                    Resource: !Ref OrgTrailKmsKeyArn
+                    Action:
+                      - kms:Decrypt
+                  - !Ref AWS::NoValue
+          - !Ref AWS::NoValue
+
+  AgentBucket:
+    Type: AWS::S3::Bucket
+    Condition: Mailbox
+    Properties:
+      BucketName: !Sub cloudminati-agents-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireGoneAgents
+            Status: Enabled
+            Prefix: cloudminati/agents/
+            ExpirationInDays: 30
+
+  AgentBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: Mailbox
+    Properties:
+      Bucket: !Ref AgentBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt AgentBucket.Arn
+              - !Sub ${AgentBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # Attach to the instance roles of the machines that run the agent with CLOUDMINATI_BUCKET.
+  AgentWriterPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: Mailbox
+    Properties:
+      ManagedPolicyName: CloudminatiAgentWriter
+      Description: Lets a Cloudminati agent leave its report in the account's agents bucket.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AgentReport
+            Effect: Allow
+            Resource: !Sub ${AgentBucket.Arn}/cloudminati/agents/*
+            Action:
+              - s3:PutObject
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt Role.Arn
+  AgentBucket:
+    Condition: Mailbox
+    Value: !Ref AgentBucket
+  AgentWriterPolicyArn:
+    Condition: Mailbox
+    Value: !Ref AgentWriterPolicy

@@ -1,0 +1,142 @@
+WEBVTT
+
+00:01.080 --> 00:03.220
+Monday morning, nine o'clock.
+
+00:03.220 --> 00:06.150
+A critical PHP vulnerability is published.
+
+00:06.200 --> 00:08.670
+And the first question is always the same:
+
+00:08.980 --> 00:10.550
+which clients are affected?
+
+00:10.950 --> 00:14.410
+A hundred and fifty clients. Twelve hundred accounts.
+
+00:14.720 --> 00:17.210
+Each client, in its own organization.
+
+00:17.900 --> 00:20.630
+Someone has to go in, account by account.
+
+00:20.740 --> 00:22.300
+Machine by machine.
+
+00:22.300 --> 00:24.610
+And meanwhile, the rest keeps coming.
+
+00:24.900 --> 00:27.550
+Kubernetes clusters that have fallen out of support.
+
+00:27.780 --> 00:31.200
+Certificates signed with algorithms that are no longer secure.
+
+00:31.200 --> 00:33.230
+Every alert means starting over.
+
+00:33.440 --> 00:37.370
+And without the list of who's affected, no one can start fixing anything.
+
+00:39.360 --> 00:41.450
+Or you can use Cloudminati.
+
+00:45.700 --> 00:48.260
+Search for the affected version and, instantly,
+
+00:48.260 --> 00:52.270
+you see which clients, which accounts and which resources are running it.
+
+00:55.320 --> 00:57.630
+The same goes for unsupported clusters,
+
+00:57.680 --> 01:00.330
+and for certificates with outdated algorithms.
+
+01:00.440 --> 01:02.130
+And for any other version:
+
+01:02.200 --> 01:07.210
+MySQL or PostgreSQL, on RDS and on Cloud SQL.
+
+01:07.260 --> 01:08.980
+The runtimes of your functions.
+
+01:08.980 --> 01:10.970
+Or one specific library.
+
+01:11.380 --> 01:13.890
+Building the list no longer takes hours.
+
+01:13.960 --> 01:18.150
+Because by the time the question arrives, the inventory is already done.
+
+01:18.560 --> 01:22.460
+It all starts from a single point: your Cloudminati instance,
+
+01:22.460 --> 01:24.710
+deployed on your own infrastructure.
+
+01:25.200 --> 01:29.670
+From there, a single identity enters each account with a read-only role.
+
+01:29.960 --> 01:32.130
+No keys scattered across your clients,
+
+01:32.220 --> 01:34.430
+and no permission to change anything.
+
+01:34.800 --> 01:38.270
+With that role, it asks the cloud provider what's in the account:
+
+01:38.400 --> 01:43.000
+machines, clusters, databases, load balancers, certificates.
+
+01:43.000 --> 01:45.630
+On AWS and on Google Cloud alike:
+
+01:45.760 --> 01:49.590
+EC2 and Compute Engine, EKS and GKE,
+
+01:49.840 --> 01:53.510
+RDS and Cloud SQL, Lambda and Cloud Run.
+
+01:53.540 --> 01:56.910
+But the software running inside a machine doesn't show up there.
+
+01:56.960 --> 01:58.590
+That's what the agent is for:
+
+01:58.740 --> 02:02.090
+an optional container that reads, without touching anything,
+
+02:02.120 --> 02:04.550
+packages, languages and libraries.
+
+02:04.760 --> 02:05.790
+And there it is.
+
+02:05.940 --> 02:11.390
+PHP 7.4.33, on a web server at Valtoria Hotels.
+
+02:14.760 --> 02:18.250
+And when new accounts are created in your AWS organizations,
+
+02:18.280 --> 02:20.790
+autodiscovery picks them up automatically.
+
+02:22.500 --> 02:26.310
+Your AI agent can ask the same questions, over MCP.
+
+02:26.460 --> 02:29.930
+And the cryptographic inventory exports as a CBOM.
+
+02:30.720 --> 02:34.590
+Tested with five thousand accounts and nearly a million resources,
+
+02:34.660 --> 02:36.750
+with answers in under a second.
+
+02:41.140 --> 02:44.050
+Cloudminati. The all-seeing cloud.

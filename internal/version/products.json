@@ -1,0 +1,17 @@
+{
+  "products": [
+    {"id": "kubernetes", "label": "Kubernetes", "kind": "managed", "ecosystem": "k8s", "aliases": ["k8s", "eks", "gke"]},
+    {"id": "mysql", "label": "MySQL", "kind": "managed", "ecosystem": "mysql", "aliases": ["aurora-mysql"]},
+    {"id": "postgresql", "label": "PostgreSQL", "kind": "managed", "ecosystem": "postgresql", "aliases": ["postgres", "aurora-postgresql"]},
+    {"id": "mariadb", "label": "MariaDB", "kind": "managed", "ecosystem": "mariadb"},
+    {"id": "oracle", "label": "Oracle Database", "kind": "managed", "ecosystem": "oracle"},
+    {"id": "sqlserver", "label": "SQL Server", "kind": "managed", "ecosystem": "sqlserver", "aliases": ["mssql"]},
+    {"id": "python", "label": "Python", "kind": "runtime", "ecosystem": "python", "runtime": "python", "compact": "major1"},
+    {"id": "nodejs", "label": "Node.js", "kind": "runtime", "ecosystem": "nodejs", "runtime": "nodejs", "compact": "whole", "aliases": ["node"]},
+    {"id": "java", "label": "Java", "kind": "runtime", "ecosystem": "java", "runtime": "java", "compact": "whole"},
+    {"id": "dotnet", "label": ".NET", "kind": "runtime", "ecosystem": "dotnet", "runtime": "dotnet", "compact": "whole", "aliases": [".net"]},
+    {"id": "ruby", "label": "Ruby", "kind": "runtime", "ecosystem": "ruby", "runtime": "ruby", "compact": "major1"},
+    {"id": "go", "label": "Go", "kind": "runtime", "ecosystem": "go", "runtime": "go", "compact": "go", "aliases": ["golang"]},
+    {"id": "php", "label": "PHP", "kind": "runtime", "ecosystem": "php", "runtime": "php", "compact": "major1"}
+  ]
+}

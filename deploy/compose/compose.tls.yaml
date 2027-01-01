@@ -1,0 +1,13 @@
+# TLS in the web and agent listeners. Use with: COMPOSE_FILE=compose.yaml:compose.tls.yaml (see README.md).
+services:
+  cloudminati:
+    environment:
+      CLOUDMINATI_TLS_CERT_FILE: /run/secrets/tls_cert
+      CLOUDMINATI_TLS_KEY_FILE: /run/secrets/tls_key
+    secrets: [tls_cert, tls_key]
+
+secrets:
+  tls_cert:
+    file: ./tls/cert.pem
+  tls_key:
+    file: ./tls/key.pem

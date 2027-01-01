@@ -1,0 +1,42 @@
+{
+  "protoPayload": {
+    "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+    "status": {},
+    "authenticationInfo": {
+      "principalEmail": "service-111122223333@container-engine-robot.iam.gserviceaccount.com",
+      "principalSubject": "serviceAccount:service-111122223333@container-engine-robot.iam.gserviceaccount.com"
+    },
+    "requestMetadata": {
+      "callerSuppliedUserAgent": "example-agent",
+      "requestAttributes": {},
+      "destinationAttributes": {}
+    },
+    "serviceName": "compute.googleapis.com",
+    "methodName": "v1.compute.instances.insert",
+    "resourceName": "projects/111122223333/zones/europe-west1-d/instances/gke-stg-cluster-stg-pool-v-f513bd81-ri3s",
+    "request": {
+      "@type": "type.googleapis.com/compute.instances.insert"
+    }
+  },
+  "insertId": "53n5gmbr3f",
+  "resource": {
+    "type": "gce_instance",
+    "labels": {
+      "instance_id": "1841799492517491934",
+      "zone": "europe-west1-d",
+      "project_id": "example-stg"
+    }
+  },
+  "timestamp": "2026-11-17T09:05:10.495344Z",
+  "severity": "NOTICE",
+  "labels": {
+    "compute.googleapis.com/root_trigger_id": "65d29f27-11d4-737c-3b3a-51de514477bf"
+  },
+  "logName": "projects/example-stg/logs/cloudaudit.googleapis.com%2Factivity",
+  "operation": {
+    "id": "operation-6882972588393-36228163794cb-2b725b75-e6633493",
+    "producer": "compute.googleapis.com",
+    "last": true
+  },
+  "receiveTimestamp": "2026-11-17T09:05:11.386874249Z"
+}

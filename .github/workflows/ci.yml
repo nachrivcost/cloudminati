@@ -1,0 +1,315 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Identity of the keyless signatures: this workflow at this branch or tag.
+  SIGNER: https://github.com/${{ github.workflow_ref }}
+  OIDC_ISSUER: https://token.actions.githubusercontent.com
+  ALLOWED_LICENSES: Apache-2.0,MIT,BSD-2-Clause,BSD-3-Clause,MPL-2.0,0BSD,BSD-0-Clause,ISC,CC0-1.0,Unicode-DFS-2016,XZ
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test -race ./...
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+      - name: sqlc generated code is up to date
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+          sqlc diff
+      - name: CloudFormation templates are valid
+        run: pipx run --spec cfn-lint==1.64.0 cfn-lint deploy/onboarding/aws/*.yaml
+      - name: Helm chart is valid
+        run: |
+          helm lint deploy/helm/cloudminati-agent --strict --set ingest.url=https://x --set token.value=coa_x
+          helm template t deploy/helm/cloudminati-agent --set transport=bucket --set bucket.name=s3://b > /dev/null
+          helm lint deploy/helm/cloudminati --strict --set kek.value=x
+          helm template t deploy/helm/cloudminati --set kek.existingSecret=k --set postgresql.bundled=false \
+            --set externalDatabase.url=postgres://u@db/c --set externalDatabase.existingSecret=db --set tls.existingSecret=t \
+            --set web.ingress.enabled=true --set web.ingress.hosts[0]=a --set ingest.service.type=LoadBalancer \
+            --set networkPolicy.enabled=true --set worker.autoscaling.enabled=true > /dev/null
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+      - name: govulncheck, except .github/govulncheck-ignore
+        run: |
+          # Binary mode: what ships, in a fraction of the memory of source mode (the runner ran out).
+          go build -o bin/ ./cmd/...
+          # With -format json it only fails if the check itself failed.
+          for b in bin/*; do govulncheck -mode binary -format json "$b"; done > vuln.json
+          jq -r 'select(.finding.trace[0].function != null) | .finding.osv' vuln.json > found.txt
+          ids=$(sort -u found.txt | grep -vxFf <(grep -v '^#' .github/govulncheck-ignore) || true)
+          if [ -n "$ids" ]; then for b in bin/*; do govulncheck -mode binary "$b" || true; done; echo "called: $ids"; exit 1; fi
+      - run: go install github.com/google/go-licenses/v2@v2.0.1
+      # Only what ships in the binaries; test-only dependencies are not distributed.
+      - run: go-licenses check ./cmd/... --ignore github.com/nachrivcost/cloudminati --ignore github.com/deitch/magic --ignore github.com/spdx/tools-golang --ignore github.com/segmentio/asm --allowed_licenses="$ALLOWED_LICENSES"
+
+  # The agent image cannot change the host, leak secrets or listen.
+  agent-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: docker version --format '{{.Server.Version}}' && uname -r
+      - run: docker build --target agent -t cloudminati-agent:ci .
+      - run: go test -count=1 -v ./agent/securitytest/
+        env:
+          CLOUDMINATI_AGENT_IMAGE: cloudminati-agent:ci
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - run: npm run licenses
+
+  upgrade:
+    # Upgrading from the two previous releases keeps every row (docs/migraciones.md).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        back: [1, 2]
+    steps:
+      - name: Free disk space for two image builds
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - id: old
+        name: Find release N-${{ matrix.back }}
+        env:
+          BACK: ${{ matrix.back }}
+        run: |
+          self=$(git describe --tags --exact-match 2>/dev/null || true)
+          tag=$(git tag --list 'v*' --merged HEAD --sort=-v:refname | grep -vx -- "$self" | sed -n "${BACK}p")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          [ -n "$tag" ] || echo "::notice::no release N-$BACK yet"
+      - if: steps.old.outputs.tag != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        if: steps.old.outputs.tag != ''
+        name: Pull the old image, or build it from its tag
+        env:
+          TAG: ${{ steps.old.outputs.tag }}
+        run: |
+          ref=ghcr.io/nachrivcost/cloudminati:${TAG#v}
+          if ! docker pull "$ref"; then
+            echo "::warning::$ref is not published; building $TAG from source"
+            git worktree add "$RUNNER_TEMP/old" "$TAG"
+            docker build --target server --build-arg VERSION="${TAG#v}" -t "$ref" "$RUNNER_TEMP/old"
+            docker builder prune -af
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - if: steps.old.outputs.tag != ''
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.old.outputs.tag != ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: server
+          platforms: linux/amd64
+          load: true
+          tags: cloudminati:ci
+          cache-from: type=gha,scope=server
+      - if: steps.old.outputs.tag != ''
+        run: go run ./tools/upgradetest -from "$FROM" -to cloudminati:ci
+        env:
+          FROM: ${{ steps.image.outputs.ref }}
+
+  images:
+    needs: [go, lint, supply-chain, agent-security, web, upgrade]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      matrix:
+        include:
+          - target: server
+            image: ghcr.io/nachrivcost/cloudminati
+          - target: agent
+            image: ghcr.io/nachrivcost/cloudminati-agent
+    env:
+      # Only the public repository publishes: signing writes its name to a public log.
+      PUBLISH: ${{ github.event_name == 'push' && github.repository == 'nachrivcost/cloudminati' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space for an uncached multi-arch build
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ matrix.image }}
+          tags: |
+            type=ref,event=branch
+            type=sha
+            type=semver,pattern={{version}}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          build-args: VERSION=${{ steps.meta.outputs.version }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ env.PUBLISH == 'true' }}
+          sbom: ${{ env.PUBLISH == 'true' }}
+          provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # A release does not reuse layers another run left in the cache.
+          no-cache: ${{ github.ref_type == 'tag' }}
+          cache-from: ${{ github.ref_type != 'tag' && format('type=gha,scope={0}', matrix.target) || '' }}
+          cache-to: ${{ github.ref_type != 'tag' && format('type=gha,mode=max,scope={0}', matrix.target) || '' }}
+      - if: env.PUBLISH == 'true'
+        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        with:
+          cosign-release: v3.1.6
+      - name: Sign the image
+        if: env.PUBLISH == 'true'
+        env:
+          REF: ${{ matrix.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "$REF"
+          cosign verify --certificate-identity "$SIGNER" --certificate-oidc-issuer "$OIDC_ISSUER" "$REF" >/dev/null
+      - name: Check the published SBOM
+        if: env.PUBLISH == 'true'
+        env:
+          REF: ${{ matrix.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          docker buildx imagetools inspect "$REF" --format '{{ json .SBOM }}' > sbom.json
+          jq -e '[.[] | .SPDX.packages | length] | length == 2 and all(. > 0)' sbom.json
+
+  chart:
+    needs: [images]
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'nachrivcost/cloudminati'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the charts to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          echo "$TOKEN" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for c in cloudminati cloudminati-agent; do
+            helm package "deploy/helm/$c" --version "$v" --app-version "$v"
+            helm push "$c-$v.tgz" oci://ghcr.io/nachrivcost/charts 2>&1 | tee push.log
+            echo "$c@$(awk '/^Digest:/{print $2}' push.log)" >> charts.txt
+          done
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        with:
+          cosign-release: v3.1.6
+      - name: Sign the charts
+        run: |
+          while read -r c; do
+            ref="ghcr.io/nachrivcost/charts/$c"
+            cosign sign --yes "$ref"
+            cosign verify --certificate-identity "$SIGNER" --certificate-oidc-issuer "$OIDC_ISSUER" "$ref" >/dev/null
+          done < charts.txt
+
+  release:
+    needs: [images, chart]
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'nachrivcost/cloudminati'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        with:
+          cosign-release: v3.1.6
+      - name: Prepare and sign the assets
+        run: |
+          out="$RUNNER_TEMP/release"
+          .github/release.sh "$GITHUB_REF_NAME" "$out"
+          cosign sign-blob --yes --bundle "$out/SHA256SUMS.sigstore.json" "$out/SHA256SUMS"
+          cosign verify-blob --certificate-identity "$SIGNER" --certificate-oidc-issuer "$OIDC_ISSUER" \
+            --bundle "$out/SHA256SUMS.sigstore.json" "$out/SHA256SUMS"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          out="$RUNNER_TEMP/release"
+          pre=false
+          case "$GITHUB_REF_NAME" in *-*) pre=true ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease="$pre" \
+            --title "Cloudminati ${GITHUB_REF_NAME#v}" --notes-file "$out/notes.md" \
+            "$out"/*.tar.gz "$out/SHA256SUMS" "$out/SHA256SUMS.sigstore.json"

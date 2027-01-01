@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: StackSet that deploys the Cloudminati read-only role to every account of the organization or OUs, including new ones.
+
+Parameters:
+  ExternalId:
+    Type: String
+    MinLength: 2
+    MaxLength: 1224
+    AllowedPattern: '[\w+=,.@:\/-]*'
+    Description: ExternalId of the Cloudminati instance (shown in its UI).
+  TrustedPrincipalArn:
+    Type: String
+    AllowedPattern: 'arn:aws[a-z-]*:iam::[0-9]{12}:(user|role)/[\w+=,.@\/-]+'
+    Description: ARN of the hub identity of the Cloudminati instance (IAM user or role).
+  RoleName:
+    Type: String
+    Default: CloudminatiReadOnly
+    AllowedPattern: '[\w+=,.@-]{1,64}'
+  OrganizationalUnitIds:
+    Type: CommaDelimitedList
+    Description: Root id (r-xxxx) for the whole organization, or OU ids (ou-xxxx-xxxxxxxx). The management account never gets the role from here.
+  AgentMailbox:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Create in every account the bucket where agents leave their reports, in this Region.
+  OrgTrailBucket:
+    Type: String
+    Default: ""
+    AllowedPattern: '(|[a-z0-9][a-z0-9.-]{1,61}[a-z0-9])'
+    Description: Bucket of the organization trail, to read it instead of LookupEvents. Only the role of the account that owns it can read it.
+  OrgTrailKmsKeyArn:
+    Type: String
+    Default: ""
+    Description: KMS key of the trail logs, if they are encrypted with SSE-KMS.
+  RoleTemplateURL:
+    Type: String
+    AllowedPattern: 'https://.+'
+    Description: S3 URL of cloudminati-role.yaml.
+
+Resources:
+  StackSet:
+    Type: AWS::CloudFormation::StackSet
+    Properties:
+      StackSetName: !Ref RoleName
+      Description: Cloudminati read-only inventory role.
+      PermissionModel: SERVICE_MANAGED
+      CallAs: SELF
+      AutoDeployment:
+        Enabled: true
+        RetainStacksOnAccountRemoval: false
+      ManagedExecution:
+        Active: true
+      Capabilities:
+        - CAPABILITY_NAMED_IAM
+      OperationPreferences:
+        RegionConcurrencyType: PARALLEL
+        MaxConcurrentPercentage: 100
+        FailureTolerancePercentage: 100
+      TemplateURL: !Ref RoleTemplateURL
+      Parameters:
+        - ParameterKey: ExternalId
+          ParameterValue: !Ref ExternalId
+        - ParameterKey: TrustedPrincipalArn
+          ParameterValue: !Ref TrustedPrincipalArn
+        - ParameterKey: RoleName
+          ParameterValue: !Ref RoleName
+        - ParameterKey: AgentMailbox
+          ParameterValue: !Ref AgentMailbox
+        - ParameterKey: OrgTrailBucket
+          ParameterValue: !Ref OrgTrailBucket
+        - ParameterKey: OrgTrailKmsKeyArn
+          ParameterValue: !Ref OrgTrailKmsKeyArn
+      # IAM is global: one Region is enough; the agents bucket, if any, is created here too.
+      StackInstancesGroup:
+        - Regions:
+            - !Ref AWS::Region
+          DeploymentTargets:
+            OrganizationalUnitIds: !Ref OrganizationalUnitIds
+
+Outputs:
+  StackSetId:
+    Value: !Ref StackSet
